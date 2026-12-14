@@ -1,1777 +1,661 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مدار: آخرین چرخش</title>
-  <style>
-    /* ==========================================================================
-       تنظیمات پایه و قفل کردن صفحه نمایش برای موبایل و دسکتاپ
-       ========================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آزمون‌یار | دستیار تصحیح آزمون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f172a;--muted:#64748b;--line:rgba(15,23,42,.06);
+  --primary:#4f46e5;--primary-2:#06b6d4;
+  --success:#10b981;--warn:#f59e0b;--danger:#ef4444;
+  --glass:rgba(255,255,255,.65);--glass-border:rgba(255,255,255,.7);
+  --shadow:0 8px 32px rgba(79,70,229,.08);
+  --radius:20px;--radius-sm:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Vazirmatn',Tahoma,sans-serif;
+  background:linear-gradient(160deg,#eef2ff 0%,#f8fafc 100%);
+  color:var(--ink);font-size:14px;line-height:1.7;
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.35;pointer-events:none;z-index:0;animation:float 18s ease-in-out infinite}
+.blob-1{width:420px;height:420px;background:radial-gradient(circle,#818cf8,#c7d2fe);top:-100px;right:-120px}
+.blob-2{width:380px;height:380px;background:radial-gradient(circle,#67e8f9,#a5f3fc);bottom:-140px;left:-100px;animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.blob{animation:none!important}*{transition:none!important;animation:none!important}}
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #05060f;
-      font-family: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
-      color: #f8fafc;
-      touch-action: none;
-    }
+.wrap{max-width:1140px;margin:0 auto;padding:20px;position:relative;z-index:1}
 
-    #game-container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
+/* header */
+.top{
+  position:sticky;top:12px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px 18px;margin-bottom:22px;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);border-radius:18px;
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,#4f46e5,#06b6d4);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 6px 16px rgba(79,70,229,.35);
+}
+.logo svg{width:22px;height:22px}
+.brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px}
+.brand .subtitle{font-size:12px;color:var(--muted);margin-top:1px}
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+/* buttons */
+.btn{
+  border:0;border-radius:12px;padding:10px 16px;
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn svg{width:16px;height:16px}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn{
+  background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;
+  box-shadow:0 6px 18px rgba(79,70,229,.3);
+}
+.btn:hover{box-shadow:0 10px 24px rgba(79,70,229,.4)}
+.btn.secondary{background:rgba(79,70,229,.08);color:#4338ca;box-shadow:none}
+.btn.secondary:hover{background:rgba(79,70,229,.14)}
+.btn.outline{background:rgba(255,255,255,.7);border:1px solid var(--line);color:#334155;box-shadow:none}
+.btn.outline:hover{background:rgba(255,255,255,.95)}
+.btn.danger{background:rgba(239,68,68,.08);color:#dc2626;box-shadow:none;padding:6px 12px;font-size:12px}
+.btn.danger:hover{background:rgba(239,68,68,.14)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
-    /* ==========================================================================
-       رابط کاربری شیشه‌ای (Glassmorphism) و نمایشگر اطلاعات (HUD)
-       ========================================================================== */
-    .hud {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left));
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      z-index: 10;
-    }
+/* layout */
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.side{
+  position:sticky;top:96px;
+  padding:12px;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);border-radius:var(--radius);
+  box-shadow:var(--shadow);height:max-content;
+}
+.nav{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  color:#475569;font-size:13px;font-weight:500;cursor:pointer;
+  transition:background .15s,color .15s;position:relative;
+}
+.nav svg{width:16px;height:16px;flex-shrink:0}
+.nav:hover{background:rgba(79,70,229,.06);color:#4338ca}
+.nav.active{
+  background:linear-gradient(90deg,rgba(79,70,229,.12),rgba(6,182,212,.06));
+  color:#4338ca;font-weight:600;
+}
+.nav.active::after{
+  content:'';position:absolute;right:-1px;top:8px;bottom:8px;
+  width:3px;border-radius:3px;
+  background:linear-gradient(180deg,#4f46e5,#06b6d4);
+}
 
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+/* cards */
+.content{min-width:0;display:flex;flex-direction:column;gap:16px}
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--glass-border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.card.reveal{opacity:1;transform:translateY(0)}
+.card.demo{
+  background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(6,182,212,.05));
+  border-color:rgba(79,70,229,.2);
+}
+.card h2{
+  font-size:16px;margin:0 0 14px;font-weight:700;letter-spacing:-.2px;
+  display:flex;align-items:center;gap:8px;
+}
+.card h2 .num{
+  display:inline-grid;place-items:center;width:26px;height:26px;
+  border-radius:8px;background:linear-gradient(135deg,#4f46e5,#06b6d4);
+  color:#fff;font-size:12px;font-weight:700;
+}
+.card h3{font-size:14px;margin:0 0 10px;font-weight:600}
 
-    .glass-pill {
-      background: rgba(12, 16, 36, 0.58);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 16px;
-      padding: 8px 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 84px;
-    }
+/* grids & fields */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:#334155}
+.field input,.field select,.field textarea{
+  font:inherit;font-size:13px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:10px;
+  background:rgba(255,255,255,.8);color:var(--ink);
+  transition:box-shadow .18s,border-color .18s;min-width:0;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:rgba(79,70,229,.4);
+  box-shadow:0 0 0 4px rgba(79,70,229,.1);
+}
+.field input:disabled{background:rgba(241,245,249,.8);color:var(--muted)}
+.field textarea{min-height:70px;resize:vertical}
 
-    .hud-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #94a3b8;
-      margin-bottom: 2px;
-    }
+/* drop */
+.drop{
+  border:1.5px dashed rgba(79,70,229,.3);
+  background:rgba(79,70,229,.03);
+  border-radius:14px;padding:20px;text-align:center;
+  transition:border-color .18s,background .18s;
+}
+.drop:hover{border-color:rgba(79,70,229,.5);background:rgba(79,70,229,.06)}
+.drop b{font-size:13px;display:block;margin-top:6px;font-weight:600}
+.drop .drop-icon{
+  width:36px;height:36px;border-radius:10px;margin:0 auto 8px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(79,70,229,.15),rgba(6,182,212,.1));
+  color:#4f46e5;
+}
+.drop .drop-icon svg{width:20px;height:20px}
+.drop input[type=file]{display:block;width:100%;margin-top:10px;font-size:11px;color:var(--muted)}
+.drop .hint{font-size:11px;color:var(--muted);margin-top:4px}
 
-    .hud-value {
-      font-size: 21px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.2;
-    }
+/* table */
+.tablewrap{overflow:auto;border-radius:12px;border:1px solid var(--line);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{color:var(--muted);font-weight:600;font-size:12px;background:rgba(248,250,252,.6)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(79,70,229,.03)}
+.studentcode{
+  font-family:ui-monospace,'SF Mono',Menlo,monospace;direction:ltr;
+  display:inline-block;font-weight:600;font-size:11px;color:#4338ca;
+  background:rgba(79,70,229,.08);padding:3px 8px;border-radius:6px;
+}
 
-    .combo-pill {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(217, 70, 239, 0.24));
-      border-color: rgba(34, 211, 238, 0.48);
-      box-shadow: 0 0 22px rgba(6, 182, 212, 0.28);
-      transform-origin: center;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
-    }
+/* question rows */
+.qrow{
+  background:rgba(255,255,255,.5);
+  border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-top:12px;
+}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.qhead b{font-size:13px;font-weight:600}
+.steps{display:grid;grid-template-columns:1fr 100px;gap:8px;margin-top:8px}
+.steps input{
+  font:inherit;font-size:13px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:8px;min-width:0;
+  background:rgba(255,255,255,.8);
+}
+.steps input:focus{outline:none;border-color:rgba(79,70,229,.4);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.steps label{font-size:12px;color:#334155;align-self:center}
 
-    .combo-pill.hidden {
-      opacity: 0;
-      transform: scale(0.75);
-      pointer-events: none;
-    }
+/* utility */
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.filelist{font-size:12px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.info,.note{
+  border-radius:10px;padding:10px 12px;font-size:12px;margin-top:12px;
+  display:flex;align-items:flex-start;gap:8px;line-height:1.6;
+}
+.info{background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.14);color:#4338ca}
+.note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#92400e}
+.info svg,.note svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.score{font-weight:700;color:var(--success)}
+.progress{height:6px;border-radius:6px;background:rgba(79,70,229,.1);overflow:hidden;margin-top:8px}
+.progress>div{height:100%;background:linear-gradient(90deg,#4f46e5,#06b6d4);border-radius:6px;transition:width .6s ease}
+.gradeline{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0 10px}
 
-    .combo-pill .hud-value {
-      background: linear-gradient(135deg, #22d3ee 0%, #f472b6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .icon-btn {
-      pointer-events: auto;
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
-      background: rgba(12, 16, 36, 0.62);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .icon-btn:hover {
-      background: rgba(30, 41, 75, 0.78);
-      border-color: rgba(34, 211, 238, 0.55);
-    }
-
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
-
-    /* ==========================================================================
-       پنجره‌های مرکزی (صفحه شروع و پایان بازی)
-       ========================================================================== */
-    .overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 20;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-
-    .overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .glass-card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(10, 14, 32, 0.72);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 28px;
-      padding: 32px 26px;
-      text-align: center;
-      box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.75),
-        0 0 44px rgba(6, 182, 212, 0.15),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      transform: translateY(14px) scale(0.97);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .overlay.active .glass-card {
-      transform: translateY(0) scale(1);
-    }
-
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 700;
-      color: #22d3ee;
-      margin-bottom: 8px;
-      text-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
-    }
-
-    .title-main {
-      font-size: clamp(28px, 6.8vw, 38px);
-      font-weight: 900;
-      line-height: 1.25;
-      background: linear-gradient(135deg, #ffffff 15%, #67e8f9 55%, #e879f9 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-
-    .title-sub {
-      font-size: 14px;
-      font-weight: 600;
-      color: #c084fc;
-      margin-bottom: 18px;
-    }
-
-    .record-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.32);
-      color: #67e8f9;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-
-    .tutorial-box {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #cbd5e1;
-      margin-bottom: 24px;
-      line-height: 1.75;
-    }
-
-    .tutorial-highlight {
-      color: #22d3ee;
-      font-weight: 700;
-    }
-
-    .tutorial-gold {
-      color: #fbbf24;
-      font-weight: 700;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 16px;
-      padding: 12px 6px;
-    }
-
-    .stat-box .hud-label {
-      font-size: 10px;
-      margin-bottom: 4px;
-    }
-
-    .stat-box .hud-value {
-      font-size: 19px;
-    }
-
-    .new-best-badge {
-      display: inline-block;
-      background: linear-gradient(135deg, #f59e0b, #ec4899);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 14px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-      box-shadow: 0 0 20px rgba(236, 72, 153, 0.55);
-    }
-
-    .new-best-badge.hidden {
-      display: none;
-    }
-
-    .primary-btn {
-      width: 100%;
-      padding: 16px 24px;
-      border: none;
-      border-radius: 16px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 800;
-      color: #05060f;
-      background: linear-gradient(135deg, #22d3ee 0%, #818cf8 50%, #e879f9 100%);
-      cursor: pointer;
-      box-shadow:
-        0 10px 28px rgba(34, 211, 238, 0.35),
-        inset 0 1px 1px rgba(255, 255, 255, 0.65);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-
-    .primary-btn:hover {
-      transform: translateY(-2px);
-      box-shadow:
-        0 14px 34px rgba(232, 121, 249, 0.45),
-        inset 0 1px 1px rgba(255, 255, 255, 0.75);
-    }
-
-    .primary-btn:active {
-      transform: translateY(1px) scale(0.98);
-    }
-
-    /* راهنمای پایین صفحه در شروع بازی */
-    .bottom-hint {
-      position: absolute;
-      bottom: max(26px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(226, 232, 240, 0.8);
-      background: rgba(12, 16, 36, 0.55);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 9px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      white-space: nowrap;
-      z-index: 10;
-    }
-
-    .bottom-hint.visible {
-      opacity: 1;
-    }
-  </style>
+/* responsive */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{
+    position:static;display:flex;gap:4px;overflow-x:auto;padding:8px;
+    scrollbar-width:none;
+  }
+  .side::-webkit-scrollbar{display:none}
+  .nav{white-space:nowrap;flex-shrink:0}
+  .nav.active::after{right:8px;left:8px;top:auto;bottom:4px;width:auto;height:2px}
+}
+@media(max-width:600px){
+  .wrap{padding:12px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:16px}
+  .top{padding:10px 12px;top:8px}
+  .brand h1{font-size:16px}
+  .logo{width:38px;height:38px;border-radius:12px}
+  .logo svg{width:19px;height:19px}
+  .steps{grid-template-columns:1fr 76px}
+}
+</style>
 </head>
 <body>
-  <div id="game-container">
-    <canvas id="gameCanvas"></canvas>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
 
-    <!-- نوار اطلاعات بالای صفحه (HUD) -->
-    <div class="hud">
-      <div class="hud-right">
-        <div class="glass-pill">
-          <span class="hud-label">امتیاز</span>
-          <span class="hud-value" id="hud-score">۰</span>
-        </div>
-        <div class="glass-pill">
-          <span class="hud-label">رکورد</span>
-          <span class="hud-value" id="hud-best">۰</span>
-        </div>
-        <div class="glass-pill combo-pill hidden" id="hud-combo-pill">
-          <span class="hud-label">ضریب</span>
-          <span class="hud-value" id="hud-combo">×۲</span>
-        </div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
-
-      <button class="icon-btn" id="btn-mute" aria-label="تغییر وضعیت صدا" title="قطع / وصل صدا">
-        <!-- آیکون صدای فعال -->
-        <svg id="icon-sound-on" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-        <!-- آیکون صدای بی‌صدا -->
-        <svg id="icon-sound-off" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-      </button>
-    </div>
-
-    <!-- راهنمای سریع پایین صفحه هنگام پرتاب اول -->
-    <div class="bottom-hint" id="bottom-hint">برای پرتاب سفینه کلیک یا لمس کنید</div>
-
-    <!-- صفحه عنوان و شروع بازی -->
-    <div class="overlay active" id="overlay-title">
-      <div class="glass-card">
-        <div class="eyebrow">ماجراجویی فضایی</div>
-        <h1 class="title-main">مدار: آخرین چرخش</h1>
-        <div class="title-sub">سفری بی‌پایان در ژرفای کهکشان</div>
-        <div class="record-chip" id="title-best-badge">رکورد برتر: ۰</div>
-        <div class="tutorial-box">
-          با <span class="tutorial-highlight">کلیک، لمس صفحه یا کلید فاصله (Space)</span>، سفینه را در راستای مسیر پرتاب کنید و در مدار سیاره بعدی فرود بیایید.<br />
-          فرود در <span class="tutorial-gold">حلقه طلایی</span> امتیاز عالی و ضریب کمبو می‌دهد!
-        </div>
-        <button class="primary-btn" id="btn-start">شروع بازی</button>
+      <div>
+        <h1>آزمون‌یار</h1>
+        <div class="subtitle">دستیار تصحیح آزمون</div>
       </div>
     </div>
+    <button class="btn" id="loadDemo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.9 5.8L20 9.5l-5.8 1.9L12 17l-1.9-5.6L4 9.5l5.8-1.7z"/></svg>
+      نمایش نمونه
+    </button>
+  </header>
 
-    <!-- صفحه پایان بازی -->
-    <div class="overlay" id="overlay-gameover">
-      <div class="glass-card">
-        <div class="eyebrow" style="color: #f472b6;">پایان بازی</div>
-        <h2 class="title-main" style="font-size: 28px; margin-bottom: 12px;">سفینه از مدار خارج شد!</h2>
-        <div class="new-best-badge hidden" id="badge-new-best">★ رکورد جدید! ★</div>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="hud-label">امتیاز نهایی</div>
-            <div class="hud-value" id="final-score">۰</div>
+  <div class="layout">
+    <aside class="side">
+      <div class="nav active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        مشخصات آزمون
+      </div>
+      <div class="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        فهرست گروه
+      </div>
+      <div class="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        سؤال و پاسخ‌نامه
+      </div>
+      <div class="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        برگه‌های دانشجویان
+      </div>
+      <div class="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        تصحیح و گزارش
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- demo panel -->
+      <section class="card demo hidden" id="demoPanel">
+        <div class="qhead">
+          <h2 style="margin:0">نمونه نمایشی</h2>
+          <button class="btn outline" id="closeDemo">بستن</button>
+        </div>
+        <div class="grid" style="margin-top:12px">
+          <div>
+            <b>ریاضی عمومی — گروه ۲</b>
+            <div class="muted">۳ دانشجوی نمونه</div>
           </div>
-          <div class="stat-box">
-            <div class="hud-label">بهترین رکورد</div>
-            <div class="hud-value" id="final-best">۰</div>
-          </div>
-          <div class="stat-box">
-            <div class="hud-label">سیاره‌های فتح‌شده</div>
-            <div class="hud-value" id="final-planets">۰</div>
+          <div>
+            <b>آزمون انتگرال‌گیری</b>
+            <div class="muted">۲ سؤال با نمره‌دهی مرحله‌ای</div>
           </div>
         </div>
-        <button class="primary-btn" id="btn-restart">بازی دوباره</button>
-      </div>
-    </div>
+        <div class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          فایل‌ها و نمره‌ها صرفاً نمایشی هستند.
+        </div>
+        <div class="actions">
+          <button class="btn" id="applyDemo">بارگذاری نمونه</button>
+        </div>
+      </section>
+
+      <!-- 1 -->
+      <section class="card">
+        <h2><span class="num">۱</span>مشخصات آزمون</h2>
+        <div class="grid">
+          <div class="field"><label>نام درس</label><input id="course" placeholder="ریاضی عمومی"></div>
+          <div class="field"><label>گروه</label><input id="group" placeholder="گروه ۲"></div>
+          <div class="field"><label>نیمسال</label><input id="term" placeholder="نیمسال اول ۱۴۰۵"></div>
+          <div class="field"><label>نام استاد</label><input id="teacher" placeholder="نام استاد"></div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card">
+        <h2><span class="num">۲</span>فهرست دانشجویان</h2>
+        <div class="grid">
+          <div class="drop">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <b>Excel / CSV</b>
+            <div class="hint">نام، شماره دانشجویی</div>
+            <input id="csvFile" type="file" accept=".csv,text/csv">
+          </div>
+          <div class="drop">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <b>تصویر یا PDF</b>
+            <div class="hint">استخراج با OCR</div>
+            <input id="rosterImage" type="file" accept="image/*,.pdf">
+          </div>
+        </div>
+        <div id="rosterFiles" class="filelist"></div>
+        <div class="actions">
+          <button class="btn" id="addStudent">+ افزودن دانشجو</button>
+          <button class="btn secondary" id="sampleRoster">فهرست نمونه</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>نام</th><th>شماره دانشجویی</th><th>کد اختصاصی</th><th></th></tr>
+            </thead>
+            <tbody id="students">
+              <tr><td colspan="4" class="muted">هنوز دانشجویی ثبت نشده است.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          برای هر دانشجو یک کد اختصاصی ساخته می‌شود.
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card">
+        <h2><span class="num">۳</span>سؤال‌ها و پاسخ‌نامه</h2>
+        <div class="grid">
+          <div class="drop">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <b>برگه سؤال‌ها</b>
+            <div class="hint">PDF یا تصویر</div>
+            <input id="questionFile" type="file" multiple accept="image/*,.pdf">
+          </div>
+          <div class="drop">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <b>پاسخ‌نامه / راهنمای تصحیح</b>
+            <div class="hint">همراه مراحل و بارم</div>
+            <input id="answerFile" type="file" multiple accept="image/*,.pdf">
+          </div>
+        </div>
+        <div id="examFiles" class="filelist"></div>
+        <div class="info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          پس از استخراج، خروجی برای تأیید استاد نمایش داده می‌شود.
+        </div>
+        <div style="margin-top:18px">
+          <h3>سؤال‌ها و معیار نمره‌دهی</h3>
+          <div id="questions"></div>
+          <div class="actions">
+            <button class="btn secondary" id="addQuestion">+ افزودن سؤال</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card">
+        <h2><span class="num">۴</span>برگه‌های دانشجویان</h2>
+        <div class="drop">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <b>انتخاب برگه‌ها</b>
+          <div class="hint">چند فایل هم‌زمان</div>
+          <input id="papers" type="file" multiple accept="image/*,.pdf">
+        </div>
+        <div id="paperList" class="filelist"></div>
+        <div class="grid" style="margin-top:14px">
+          <div class="field">
+            <label>تطبیق برگه</label>
+            <select id="matchMode">
+              <option value="hybrid">ترکیبی (نام + کد اختصاصی)</option>
+              <option value="name">نام و شماره دانشجویی</option>
+              <option value="code">کد اختصاصی</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>وضعیت تشخیص</label>
+            <input value="در انتظار پردازش" disabled>
+          </div>
+        </div>
+        <div class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          در صورت ابهام، برگه برای بررسی استاد باقی می‌ماند.
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card">
+        <h2><span class="num">۵</span>تصحیح و گزارش</h2>
+        <div class="field" style="margin-bottom:14px">
+          <label>دانشجو</label>
+          <select id="gradeStudent"><option value="">ابتدا دانشجو اضافه کنید</option></select>
+        </div>
+        <div id="grading"></div>
+        <div class="actions">
+          <button class="btn" id="saveGrade">ثبت نمره</button>
+          <button class="btn secondary" id="exportCsv">خروجی CSV</button>
+        </div>
+        <div id="gradeSummary" style="margin-top:14px"></div>
+      </section>
+
+      <footer>آزمون‌یار · فایل‌ها فقط در مرورگر شما پردازش می‌شوند.</footer>
+    </main>
   </div>
-
-  <script>
-    /**
-     * مدار: آخرین چرخش (ORBITAL: THE LAST ORBIT)
-     * بازی مستقل HTML5 Canvas و Web Audio API با رابط کاربری کاملاً فارسی
-     */
-    (() => {
-      'use strict';
-
-      /* ========================================================================
-         تبدیل اعداد انگلیسی به فارسی برای نمایش در تمام بخش‌های بازی
-         ======================================================================== */
-      const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-      function toFa(num) {
-        return String(num).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
-      }
-
-      /* ========================================================================
-         ۱. موتور تولید صدای رویه‌ای با Web Audio API
-         ======================================================================== */
-      class SoundEngine {
-        constructor() {
-          this.ctx = null;
-          this.muted = false;
-          this.masterGain = null;
-          this.ambientOsc = null;
-          this.ambientGain = null;
-          this.initialized = false;
-
-          try {
-            const savedMute = localStorage.getItem('orbital_fa_muted');
-            if (savedMute === 'true') this.muted = true;
-          } catch (_) {}
-        }
-
-        init() {
-          if (this.initialized) {
-            if (this.ctx && this.ctx.state === 'suspended') {
-              this.ctx.resume().catch(() => {});
-            }
-            return;
-          }
-          try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            this.ctx = new AudioCtx();
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.muted ? 0 : 0.45;
-            this.masterGain.connect(this.ctx.destination);
-            this.initialized = true;
-            this.startAmbientHum();
-          } catch (_) {}
-        }
-
-        setMuted(mute) {
-          this.muted = mute;
-          try {
-            localStorage.setItem('orbital_fa_muted', String(mute));
-          } catch (_) {}
-          if (this.masterGain && this.ctx) {
-            this.masterGain.gain.setTargetAtTime(mute ? 0 : 0.45, this.ctx.currentTime, 0.04);
-          }
-        }
-
-        toggleMute() {
-          this.init();
-          this.setMuted(!this.muted);
-          return this.muted;
-        }
-
-        startAmbientHum() {
-          if (!this.ctx || this.ambientOsc) return;
-          try {
-            const osc = this.ctx.createOscillator();
-            const filter = this.ctx.createBiquadFilter();
-            const gain = this.ctx.createGain();
-
-            osc.type = 'sawtooth';
-            osc.frequency.value = 55;
-
-            filter.type = 'lowpass';
-            filter.frequency.value = 125;
-
-            gain.gain.value = 0.075;
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.masterGain);
-
-            osc.start();
-            this.ambientOsc = osc;
-            this.ambientGain = gain;
-          } catch (_) {}
-        }
-
-        playUiClick() {
-          if (this.muted) return;
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
-
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-          osc.connect(gain);
-          gain.connect(this.masterGain);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        }
-
-        playLaunch() {
-          if (this.muted) return;
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-
-          const osc = this.ctx.createOscillator();
-          const osc2 = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(195, now);
-          osc.frequency.exponentialRampToValueAtTime(650, now + 0.16);
-          osc.frequency.exponentialRampToValueAtTime(290, now + 0.32);
-
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(390, now);
-          osc2.frequency.exponentialRampToValueAtTime(940, now + 0.22);
-
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-
-          osc.connect(gain);
-          osc2.connect(gain);
-          gain.connect(this.masterGain);
-
-          osc.start(now);
-          osc2.start(now);
-          osc.stop(now + 0.35);
-          osc2.stop(now + 0.35);
-        }
-
-        playCapture(combo, isPerfect) {
-          if (this.muted) return;
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-
-          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
-          const idx = Math.min(Math.max(0, combo - 1), scale.length - 1);
-          const baseFreq = scale[idx];
-
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(baseFreq * 0.75, now);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.08);
-
-          gain.gain.setValueAtTime(0.3, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-
-          osc.connect(gain);
-          gain.connect(this.masterGain);
-          osc.start(now);
-          osc.stop(now + 0.45);
-
-          if (isPerfect) {
-            const bell1 = this.ctx.createOscillator();
-            const bell2 = this.ctx.createOscillator();
-            const bellGain = this.ctx.createGain();
-
-            bell1.type = 'sine';
-            bell2.type = 'triangle';
-            bell1.frequency.setValueAtTime(baseFreq * 2, now + 0.03);
-            bell2.frequency.setValueAtTime(baseFreq * 3, now + 0.05);
-
-            bellGain.gain.setValueAtTime(0.24, now + 0.03);
-            bellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-
-            bell1.connect(bellGain);
-            bell2.connect(bellGain);
-            bellGain.connect(this.masterGain);
-
-            bell1.start(now + 0.03);
-            bell2.start(now + 0.05);
-            bell1.stop(now + 0.68);
-            bell2.stop(now + 0.68);
-          }
-        }
-
-        playExplosion() {
-          if (this.muted) return;
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-
-          const sub = this.ctx.createOscillator();
-          const subGain = this.ctx.createGain();
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(135, now);
-          sub.frequency.exponentialRampToValueAtTime(28, now + 0.75);
-
-          subGain.gain.setValueAtTime(0.55, now);
-          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
-          sub.connect(subGain);
-          subGain.connect(this.masterGain);
-          sub.start(now);
-          sub.stop(now + 0.85);
-
-          const bufferSize = Math.floor(this.ctx.sampleRate * 0.7);
-          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
-          }
-
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(950, now);
-          filter.frequency.exponentialRampToValueAtTime(110, now + 0.7);
-
-          const noiseGain = this.ctx.createGain();
-          noiseGain.gain.setValueAtTime(0.45, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
-
-          noise.connect(filter);
-          filter.connect(noiseGain);
-          noiseGain.connect(this.masterGain);
-          noise.start(now);
-        }
-      }
-
-      /* ========================================================================
-         ۲. پالت‌های رنگی نئونی سیارات و توابع کمکی ریاضی
-         ======================================================================== */
-      const PLANET_THEMES = [
-        { core1: '#06b6d4', core2: '#0e7490', glow: '#22d3ee', ring: '#67e8f9' }, // فیروزه‌ای (Cyan)
-        { core1: '#8b5cf6', core2: '#4c1d95', glow: '#a78bfa', ring: '#c4b5fd' }, // بنفش (Violet)
-        { core1: '#d946ef', core2: '#86198f', glow: '#f0abfc', ring: '#f5d0fe' }, // سرخابی (Magenta)
-        { core1: '#10b981', core2: '#065f46', glow: '#34d399', ring: '#a7f3d0' }, // زمردی (Emerald)
-        { core1: '#f59e0b', core2: '#92400e', glow: '#fbbf24', ring: '#fde68a' }, // طلایی (Gold)
-        { core1: '#ec4899', core2: '#831843', glow: '#f472b6', ring: '#fbcfe8' }  // صورتی نئونی (Rose)
-      ];
-
-      function lerp(a, b, t) {
-        return a + (b - a) * t;
-      }
-
-      function clamp(val, min, max) {
-        return Math.max(min, Math.min(max, val));
-      }
-
-      function dist(x1, y1, x2, y2) {
-        return Math.hypot(x2 - x1, y2 - y1);
-      }
-
-      /* ========================================================================
-         ۳. وضعیت اصلی بازی و المان‌های رابط کاربری
-         ======================================================================== */
-      const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d', { alpha: false });
-      const sound = new SoundEngine();
-
-      const elScore = document.getElementById('hud-score');
-      const elBest = document.getElementById('hud-best');
-      const elComboPill = document.getElementById('hud-combo-pill');
-      const elCombo = document.getElementById('hud-combo');
-      const elBottomHint = document.getElementById('bottom-hint');
-      const elTitleBestBadge = document.getElementById('title-best-badge');
-
-      const overlayTitle = document.getElementById('overlay-title');
-      const overlayGameOver = document.getElementById('overlay-gameover');
-      const elFinalScore = document.getElementById('final-score');
-      const elFinalBest = document.getElementById('final-best');
-      const elFinalPlanets = document.getElementById('final-planets');
-      const elBadgeNewBest = document.getElementById('badge-new-best');
-
-      const btnMute = document.getElementById('btn-mute');
-      const iconSoundOn = document.getElementById('icon-sound-on');
-      const iconSoundOff = document.getElementById('icon-sound-off');
-
-      function updateMuteIcon() {
-        iconSoundOn.style.display = sound.muted ? 'none' : 'block';
-        iconSoundOff.style.display = sound.muted ? 'block' : 'none';
-      }
-      updateMuteIcon();
-
-      // ذخیره و بازیابی رکورد برتر در localStorage
-      let highScore = 0;
-      try {
-        highScore = parseInt(localStorage.getItem('orbital_fa_highscore') || '0', 10) || 0;
-      } catch (_) {}
-      elBest.textContent = toFa(highScore);
-      elTitleBestBadge.textContent = `رکورد برتر: ${toFa(highScore)}`;
-
-      // تنظیم اندازه بوم با پشتیبانی از نمایشگرهای Retina
-      let width = window.innerWidth;
-      let height = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      // ستاره‌ها و سحابی‌های پس‌زمینه چندلایه
-      const stars = [];
-      const nebulae = [];
-
-      function initBackdrop() {
-        stars.length = 0;
-        nebulae.length = 0;
-
-        for (let i = 0; i < 160; i++) {
-          stars.push({
-            x: Math.random() * 2000,
-            y: Math.random() * 2000,
-            size: Math.random() * 1.8 + 0.5,
-            alpha: Math.random() * 0.75 + 0.25,
-            twinkleSpeed: Math.random() * 2.5 + 0.8,
-            twinklePhase: Math.random() * Math.PI * 2,
-            parallax: Math.random() * 0.22 + 0.04,
-            tint: Math.random() > 0.82 ? '#67e8f9' : (Math.random() > 0.75 ? '#f0abfc' : '#ffffff')
-          });
-        }
-
-        const nebulaColors = [
-          'rgba(6, 182, 212, 0.095)',
-          'rgba(139, 92, 246, 0.105)',
-          'rgba(217, 70, 239, 0.085)',
-          'rgba(16, 185, 129, 0.075)'
-        ];
-        for (let i = 0; i < 6; i++) {
-          nebulae.push({
-            x: Math.random() * 1600,
-            y: Math.random() * 1600,
-            radius: Math.random() * 270 + 220,
-            color: nebulaColors[i % nebulaColors.length],
-            parallax: 0.05 + (i % 3) * 0.025
-          });
-        }
-      }
-      initBackdrop();
-
-      const STATE = {
-        MENU: 'MENU',
-        ORBITING: 'ORBITING',
-        LAUNCHED: 'LAUNCHED',
-        CAPTURING: 'CAPTURING',
-        GAMEOVER: 'GAMEOVER'
-      };
-
-      let gameState = STATE.MENU;
-      let score = 0;
-      let combo = 1;
-      let maxCombo = 1;
-      let planetsCleared = 0;
-      let isNewBest = false;
-
-      let globalTime = 0;
-      let hitstopTimer = 0;
-      let slowMoTimer = 0;
-      let shakeIntensity = 0;
-      let gameOverDelayTimer = 0;
-
-      const camera = {
-        x: 0,
-        y: 0,
-        zoom: 1,
-        targetX: 0,
-        targetY: 0,
-        targetZoom: 1
-      };
-
-      let planets = [];
-      let currentPlanet = null;
-      let targetPlanet = null;
-
-      const ship = {
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        angle: 0,
-        orbitRadius: 68,
-        orbitAngle: -Math.PI / 2,
-        angularSpeed: 2.35,
-        orbitDir: 1,
-        launchSpeed: 560,
-        alive: true,
-        trail: [],
-        captureBlend: 0,
-        captureStartX: 0,
-        captureStartY: 0
-      };
-
-      let particles = [];
-      let shockwaves = [];
-      let floatingTexts = [];
-
-      /* ========================================================================
-         ۴. تولید رویه‌ای سیارات و افزایش تدریجی سختی
-         ======================================================================== */
-      function createPlanet(index, prevPlanet) {
-        const theme = PLANET_THEMES[index % PLANET_THEMES.length];
-
-        if (!prevPlanet) {
-          return {
-            index: 0,
-            baseX: 0,
-            baseY: 0,
-            x: 0,
-            y: 0,
-            radius: 34,
-            orbitRadius: 68,
-            captureRadius: 114,
-            theme,
-            angularSpeed: 2.25,
-            orbitDir: 1,
-            oscAmp: 0,
-            oscSpeed: 0,
-            oscPhase: 0,
-            oscAngle: 0,
-            craters: generateCraters(34),
-            pulsePhase: 0
-          };
-        }
-
-        const diff = clamp(index / 25, 0, 1);
-
-        const radius = lerp(34, 24, diff) + (Math.random() * 8 - 4);
-        const orbitRadius = radius + lerp(34, 28, diff);
-        const captureRadius = orbitRadius + lerp(44, 30, diff);
-
-        const minDist = lerp(240, 290, diff);
-        const maxDist = lerp(320, 410, diff);
-        const distance = lerp(minDist, maxDist, Math.random());
-
-        const spread = lerp(0.65, 0.95, diff);
-        const heading = -Math.PI / 2 + (Math.random() * 2 - 1) * spread;
-
-        const baseX = prevPlanet.baseX + Math.cos(heading) * distance;
-        const baseY = prevPlanet.baseY + Math.sin(heading) * distance;
-
-        const speedBase = lerp(2.35, 3.55, diff);
-        const angularSpeed = speedBase + (Math.random() * 0.35 - 0.15);
-        const orbitDir = index % 2 === 0 ? 1 : -1;
-
-        // از سیاره چهارم به بعد سیارات حرکت نوسانی ملایم پیدا می‌کنند
-        let oscAmp = 0;
-        let oscSpeed = 0;
-        if (index >= 4) {
-          const oscFactor = clamp((index - 4) / 20, 0.2, 1);
-          oscAmp = lerp(14, 42, oscFactor) * (Math.random() * 0.5 + 0.75);
-          oscSpeed = lerp(1.1, 2.2, oscFactor);
-        }
-
-        return {
-          index,
-          baseX,
-          baseY,
-          x: baseX,
-          y: baseY,
-          radius,
-          orbitRadius,
-          captureRadius,
-          theme,
-          angularSpeed,
-          orbitDir,
-          oscAmp,
-          oscSpeed,
-          oscPhase: Math.random() * Math.PI * 2,
-          oscAngle: heading + Math.PI / 2,
-          craters: generateCraters(radius),
-          pulsePhase: Math.random() * Math.PI * 2
-        };
-      }
-
-      function generateCraters(radius) {
-        const list = [];
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2 + Math.random() * 0.8;
-          const d = radius * (0.25 + Math.random() * 0.42);
-          list.push({
-            rx: Math.cos(a) * d,
-            ry: Math.sin(a) * d,
-            r: radius * (0.12 + Math.random() * 0.12)
-          });
-        }
-        return list;
-      }
-
-      function resetWorld(startPlaying) {
-        score = 0;
-        combo = 1;
-        maxCombo = 1;
-        planetsCleared = 0;
-        isNewBest = false;
-        hitstopTimer = 0;
-        slowMoTimer = 0;
-        shakeIntensity = 0;
-        gameOverDelayTimer = 0;
-
-        particles = [];
-        shockwaves = [];
-        floatingTexts = [];
-        planets = [];
-
-        const p0 = createPlanet(0, null);
-        const p1 = createPlanet(1, p0);
-        const p2 = createPlanet(2, p1);
-        planets.push(p0, p1, p2);
-
-        currentPlanet = p0;
-        targetPlanet = p1;
-
-        ship.alive = true;
-        ship.orbitRadius = currentPlanet.orbitRadius;
-        ship.orbitAngle = -Math.PI * 0.75;
-        ship.angularSpeed = currentPlanet.angularSpeed;
-        ship.orbitDir = currentPlanet.orbitDir;
-        ship.x = currentPlanet.x + Math.cos(ship.orbitAngle) * ship.orbitRadius;
-        ship.y = currentPlanet.y + Math.sin(ship.orbitAngle) * ship.orbitRadius;
-        ship.angle = ship.orbitAngle + (Math.PI / 2) * ship.orbitDir;
-        ship.trail = [];
-
-        updateCameraTarget(true);
-        updateHud();
-
-        if (startPlaying) {
-          gameState = STATE.ORBITING;
-          overlayTitle.classList.remove('active');
-          overlayGameOver.classList.remove('active');
-          elBottomHint.classList.add('visible');
-        } else {
-          gameState = STATE.MENU;
-        }
-      }
-
-      /* ========================================================================
-         ۵. به‌روزرسانی HUD و جلوه‌های بصری
-         ======================================================================== */
-      function updateHud() {
-        elScore.textContent = toFa(score);
-        elBest.textContent = toFa(highScore);
-        elTitleBestBadge.textContent = `رکورد برتر: ${toFa(highScore)}`;
-
-        if (combo > 1) {
-          elComboPill.classList.remove('hidden');
-          elCombo.textContent = `×${toFa(combo)}`;
-          elComboPill.style.transform = 'scale(1.16)';
-          setTimeout(() => {
-            if (elComboPill) elComboPill.style.transform = 'scale(1)';
-          }, 140);
-        } else {
-          elComboPill.classList.add('hidden');
-        }
-      }
-
-      function spawnParticles(x, y, count, color1, color2, speedMin, speedMax, lifeMin, lifeMax, sizeMin, sizeMax) {
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = lerp(speedMin, speedMax, Math.random());
-          particles.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life: 0,
-            maxLife: lerp(lifeMin, lifeMax, Math.random()),
-            size: lerp(sizeMin, sizeMax, Math.random()),
-            color: Math.random() > 0.5 ? color1 : color2
-          });
-        }
-      }
-
-      function spawnShockwave(x, y, maxRadius, color, lineWidth = 3) {
-        shockwaves.push({
-          x,
-          y,
-          radius: 10,
-          maxRadius,
-          color,
-          lineWidth,
-          life: 0,
-          maxLife: 0.55
-        });
-      }
-
-      function spawnFloatingText(x, y, text, subtext, color) {
-        floatingTexts.push({
-          x,
-          y,
-          vy: -52,
-          text,
-          subtext,
-          color,
-          life: 0,
-          maxLife: 1.15
-        });
-      }
-
-      /* ========================================================================
-         ۶. کنترل بازیکن، پرتاب و تسخیر مدار سیارات
-         ======================================================================== */
-      function triggerAction() {
-        sound.init();
-
-        if (gameState === STATE.ORBITING) {
-          launchShip();
-        }
-      }
-
-      function launchShip() {
-        gameState = STATE.LAUNCHED;
-        elBottomHint.classList.remove('visible');
-
-        const tangentAngle = ship.orbitAngle + (Math.PI / 2) * ship.orbitDir;
-        const speedScale = clamp(1 + planetsCleared * 0.012, 1, 1.32);
-        const speed = ship.launchSpeed * speedScale;
-
-        ship.vx = Math.cos(tangentAngle) * speed;
-        ship.vy = Math.sin(tangentAngle) * speed;
-        ship.angle = tangentAngle;
-
-        sound.playLaunch();
-        shakeIntensity = Math.max(shakeIntensity, 4.5);
-
-        for (let i = 0; i < 16; i++) {
-          const spread = (Math.random() - 0.5) * 1.1;
-          const backAngle = tangentAngle + Math.PI + spread;
-          const spd = 80 + Math.random() * 190;
-          particles.push({
-            x: ship.x,
-            y: ship.y,
-            vx: Math.cos(backAngle) * spd,
-            vy: Math.sin(backAngle) * spd,
-            life: 0,
-            maxLife: 0.28 + Math.random() * 0.22,
-            size: 2 + Math.random() * 2.5,
-            color: i % 2 === 0 ? '#22d3ee' : '#f0abfc'
-          });
-        }
-      }
-
-      function captureIntoPlanet(planet, captureDistance) {
-        planetsCleared++;
-        currentPlanet = planet;
-
-        const nextP = createPlanet(planet.index + 1, planet);
-        planets.push(nextP);
-        if (planets.length > 4) {
-          planets.shift();
-        }
-        targetPlanet = nextP;
-
-        // بررسی دقت فرود در حلقه طلایی (مدار ایده‌آل)
-        const radialError = Math.abs(captureDistance - planet.orbitRadius);
-        const sweetSpotTolerance = (planet.captureRadius - planet.orbitRadius) * 0.38;
-        const isPerfect = radialError <= sweetSpotTolerance;
-
-        if (isPerfect) {
-          combo++;
-          if (combo > maxCombo) maxCombo = combo;
-        } else {
-          combo = 1;
-        }
-
-        const basePoints = isPerfect ? 150 : 100;
-        const pointsEarned = basePoints * combo;
-        score += pointsEarned;
-
-        if (score > highScore) {
-          highScore = score;
-          isNewBest = true;
-          try {
-            localStorage.setItem('orbital_fa_highscore', String(highScore));
-          } catch (_) {}
-        }
-
-        updateHud();
-
-        const dx = ship.x - planet.x;
-        const dy = ship.y - planet.y;
-        const entryAngle = Math.atan2(dy, dx);
-
-        const cross = dx * ship.vy - dy * ship.vx;
-        ship.orbitDir = cross >= 0 ? 1 : -1;
-        ship.orbitAngle = entryAngle;
-        ship.orbitRadius = planet.orbitRadius;
-        ship.angularSpeed = planet.angularSpeed;
-
-        ship.captureStartX = ship.x;
-        ship.captureStartY = ship.y;
-        ship.captureBlend = 0;
-        gameState = STATE.CAPTURING;
-
-        sound.playCapture(combo, isPerfect);
-
-        if (isPerfect) {
-          hitstopTimer = 0.045;
-          shakeIntensity = 9;
-          spawnShockwave(planet.x, planet.y, planet.captureRadius * 1.45, '#fbbf24', 4);
-          spawnShockwave(ship.x, ship.y, 75, '#22d3ee', 2.5);
-          spawnParticles(ship.x, ship.y, 26, '#fbbf24', '#22d3ee', 70, 260, 0.35, 0.75, 2, 4.5);
-          spawnFloatingText(
-            planet.x,
-            planet.y - planet.captureRadius - 14,
-            `عالی! +${toFa(pointsEarned)}`,
-            combo > 1 ? `کمبو ×${toFa(combo)}` : '',
-            '#fbbf24'
-          );
-        } else {
-          shakeIntensity = 4;
-          spawnShockwave(planet.x, planet.y, planet.captureRadius * 1.15, planet.theme.glow, 2.5);
-          spawnParticles(ship.x, ship.y, 14, planet.theme.glow, '#ffffff', 50, 170, 0.3, 0.6, 1.8, 3.5);
-          spawnFloatingText(
-            planet.x,
-            planet.y - planet.captureRadius - 12,
-            `+${toFa(pointsEarned)}`,
-            '',
-            '#e2e8f0'
-          );
-        }
-      }
-
-      function failMission() {
-        if (!ship.alive) return;
-        ship.alive = false;
-        gameState = STATE.GAMEOVER;
-        slowMoTimer = 0.55;
-        shakeIntensity = 18;
-        gameOverDelayTimer = 0.95;
-
-        sound.playExplosion();
-
-        spawnShockwave(ship.x, ship.y, 160, '#f43f5e', 4.5);
-        spawnShockwave(ship.x, ship.y, 105, '#22d3ee', 3);
-        spawnParticles(ship.x, ship.y, 55, '#f43f5e', '#22d3ee', 60, 380, 0.45, 1.15, 2, 5.5);
-        spawnParticles(ship.x, ship.y, 25, '#f0abfc', '#ffffff', 30, 210, 0.4, 0.95, 1.5, 3.5);
-      }
-
-      function showGameOverScreen() {
-        elFinalScore.textContent = toFa(score);
-        elFinalBest.textContent = toFa(highScore);
-        elFinalPlanets.textContent = toFa(planetsCleared);
-        if (isNewBest && score > 0) {
-          elBadgeNewBest.classList.remove('hidden');
-        } else {
-          elBadgeNewBest.classList.add('hidden');
-        }
-        overlayGameOver.classList.add('active');
-      }
-
-      // کنترل کیبورد
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
-          e.preventDefault();
-          if (gameState === STATE.MENU) {
-            sound.playUiClick();
-            resetWorld(true);
-          } else if (gameState === STATE.GAMEOVER && overlayGameOver.classList.contains('active')) {
-            sound.playUiClick();
-            resetWorld(true);
-          } else {
-            triggerAction();
-          }
-        } else if (e.code === 'KeyM') {
-          const m = sound.toggleMute();
-          updateMuteIcon();
-          if (!m) sound.playUiClick();
-        }
-      });
-
-      // کنترل لمسی و ماوس روی بوم
-      canvas.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        triggerAction();
-      }, { passive: false });
-
-      document.getElementById('btn-start').addEventListener('click', (e) => {
-        e.stopPropagation();
-        sound.playUiClick();
-        resetWorld(true);
-      });
-
-      document.getElementById('btn-restart').addEventListener('click', (e) => {
-        e.stopPropagation();
-        sound.playUiClick();
-        resetWorld(true);
-      });
-
-      btnMute.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const m = sound.toggleMute();
-        updateMuteIcon();
-        if (!m) sound.playUiClick();
-      });
-
-      /* ========================================================================
-         ۷. دوربین هوشمند تطبیق‌پذیر برای موبایل و دسکتاپ
-         ======================================================================== */
-      function updateCameraTarget(instant = false) {
-        if (!currentPlanet || !targetPlanet) return;
-
-        let minX = Math.min(currentPlanet.x - currentPlanet.captureRadius, targetPlanet.x - targetPlanet.captureRadius);
-        let maxX = Math.max(currentPlanet.x + currentPlanet.captureRadius, targetPlanet.x + targetPlanet.captureRadius);
-        let minY = Math.min(currentPlanet.y - currentPlanet.captureRadius, targetPlanet.y - targetPlanet.captureRadius);
-        let maxY = Math.max(currentPlanet.y + currentPlanet.captureRadius, targetPlanet.y + targetPlanet.captureRadius);
-
-        if (ship.alive) {
-          minX = Math.min(minX, ship.x - 40);
-          maxX = Math.max(maxX, ship.x + 40);
-          minY = Math.min(minY, ship.y - 40);
-          maxY = Math.max(maxY, ship.y + 40);
-        }
-
-        const boxW = maxX - minX;
-        const boxH = maxY - minY;
-
-        const padX = width < 600 ? 70 : 140;
-        const padY = height < 700 ? 150 : 190;
-
-        const availW = Math.max(200, width - padX * 2);
-        const availH = Math.max(240, height - padY * 2);
-
-        const fitZoom = Math.min(availW / boxW, availH / boxH);
-        camera.targetZoom = clamp(fitZoom, 0.52, 1.18);
-
-        camera.targetX = (minX + maxX) * 0.5;
-        camera.targetY = (minY + maxY) * 0.5 - 18 / camera.targetZoom;
-
-        if (instant) {
-          camera.x = camera.targetX;
-          camera.y = camera.targetY;
-          camera.zoom = camera.targetZoom;
-        }
-      }
-
-      /* ========================================================================
-         ۸. حلقه به‌روزرسانی فیزیک و انیمیشن (Delta-Time)
-         ======================================================================== */
-      function update(rawDt) {
-        const dt = Math.min(rawDt, 0.05);
-        globalTime += dt;
-
-        if (hitstopTimer > 0) {
-          hitstopTimer -= dt;
-          return;
-        }
-
-        let timeScale = 1;
-        if (slowMoTimer > 0) {
-          slowMoTimer -= dt;
-          timeScale = 0.28;
-        }
-        const simDt = dt * timeScale;
-
-        if (shakeIntensity > 0) {
-          shakeIntensity = Math.max(0, shakeIntensity - dt * 36);
-        }
-
-        for (const p of planets) {
-          p.pulsePhase += simDt * 3.2;
-          if (p.oscAmp > 0) {
-            const offset = Math.sin(globalTime * p.oscSpeed + p.oscPhase) * p.oscAmp;
-            p.x = p.baseX + Math.cos(p.oscAngle) * offset;
-            p.y = p.baseY + Math.sin(p.oscAngle) * offset;
-          }
-        }
-
-        if (gameState === STATE.MENU || gameState === STATE.ORBITING) {
-          ship.orbitAngle += ship.angularSpeed * ship.orbitDir * simDt;
-          ship.x = currentPlanet.x + Math.cos(ship.orbitAngle) * ship.orbitRadius;
-          ship.y = currentPlanet.y + Math.sin(ship.orbitAngle) * ship.orbitRadius;
-          ship.angle = ship.orbitAngle + (Math.PI / 2) * ship.orbitDir;
-          recordTrail(ship.x, ship.y);
-        } else if (gameState === STATE.CAPTURING) {
-          ship.orbitAngle += ship.angularSpeed * ship.orbitDir * simDt;
-          const idealX = currentPlanet.x + Math.cos(ship.orbitAngle) * ship.orbitRadius;
-          const idealY = currentPlanet.y + Math.sin(ship.orbitAngle) * ship.orbitRadius;
-
-          ship.captureBlend = Math.min(1, ship.captureBlend + simDt * 9.5);
-          const ease = 1 - Math.pow(1 - ship.captureBlend, 3);
-
-          ship.x = lerp(ship.captureStartX, idealX, ease);
-          ship.y = lerp(ship.captureStartY, idealY, ease);
-          ship.angle = ship.orbitAngle + (Math.PI / 2) * ship.orbitDir;
-          recordTrail(ship.x, ship.y);
-
-          if (ship.captureBlend >= 1) {
-            gameState = STATE.ORBITING;
-          }
-        } else if (gameState === STATE.LAUNCHED) {
-          const dxT = targetPlanet.x - ship.x;
-          const dyT = targetPlanet.y - ship.y;
-          const dTarget = Math.hypot(dxT, dyT);
-
-          if (dTarget < targetPlanet.captureRadius * 1.25 && dTarget > 1) {
-            const pull = 280 * (1 - dTarget / (targetPlanet.captureRadius * 1.25));
-            ship.vx += (dxT / dTarget) * pull * simDt;
-            ship.vy += (dyT / dTarget) * pull * simDt;
-          }
-
-          ship.x += ship.vx * simDt;
-          ship.y += ship.vy * simDt;
-          ship.angle = Math.atan2(ship.vy, ship.vx);
-          recordTrail(ship.x, ship.y);
-
-          if (dTarget <= targetPlanet.captureRadius) {
-            captureIntoPlanet(targetPlanet, dTarget);
-          } else {
-            const distFromCurrent = dist(ship.x, ship.y, currentPlanet.x, currentPlanet.y);
-            const distBetweenPlanets = dist(currentPlanet.x, currentPlanet.y, targetPlanet.x, targetPlanet.y);
-
-            const dotBeyond =
-              (ship.x - targetPlanet.x) * (targetPlanet.x - currentPlanet.x) +
-              (ship.y - targetPlanet.y) * (targetPlanet.y - currentPlanet.y);
-
-            const flewPastTarget = dotBeyond > 0 && dTarget > targetPlanet.captureRadius + 65;
-            const tooFarAway = distFromCurrent > distBetweenPlanets + 280;
-
-            if (flewPastTarget || tooFarAway) {
-              failMission();
-            }
-          }
-        } else if (gameState === STATE.GAMEOVER) {
-          if (gameOverDelayTimer > 0) {
-            gameOverDelayTimer -= dt;
-            if (gameOverDelayTimer <= 0) {
-              showGameOverScreen();
-            }
-          }
-        }
-
-        for (let i = ship.trail.length - 1; i >= 0; i--) {
-          ship.trail[i].life -= simDt;
-          if (ship.trail[i].life <= 0) {
-            ship.trail.splice(i, 1);
-          }
-        }
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const pt = particles[i];
-          pt.life += simDt;
-          if (pt.life >= pt.maxLife) {
-            particles.splice(i, 1);
-            continue;
-          }
-          pt.x += pt.vx * simDt;
-          pt.y += pt.vy * simDt;
-          pt.vx *= 0.96;
-          pt.vy *= 0.96;
-        }
-
-        for (let i = shockwaves.length - 1; i >= 0; i--) {
-          const sw = shockwaves[i];
-          sw.life += simDt;
-          if (sw.life >= sw.maxLife) {
-            shockwaves.splice(i, 1);
-            continue;
-          }
-          const t = sw.life / sw.maxLife;
-          const easeOut = 1 - Math.pow(1 - t, 3);
-          sw.radius = lerp(12, sw.maxRadius, easeOut);
-        }
-
-        for (let i = floatingTexts.length - 1; i >= 0; i--) {
-          const ft = floatingTexts[i];
-          ft.life += dt;
-          if (ft.life >= ft.maxLife) {
-            floatingTexts.splice(i, 1);
-            continue;
-          }
-          ft.y += ft.vy * dt;
-          ft.vy *= 0.95;
-        }
-
-        updateCameraTarget(false);
-        const camLerp = 1 - Math.exp(-5.5 * dt);
-        camera.x = lerp(camera.x, camera.targetX, camLerp);
-        camera.y = lerp(camera.y, camera.targetY, camLerp);
-        camera.zoom = lerp(camera.zoom, camera.targetZoom, camLerp);
-      }
-
-      function recordTrail(x, y) {
-        if (!ship.alive) return;
-        const last = ship.trail[ship.trail.length - 1];
-        if (!last || dist(last.x, last.y, x, y) > 3.5) {
-          ship.trail.push({ x, y, life: 0.36, maxLife: 0.36 });
-        }
-      }
-
-      /* ========================================================================
-         ۹. رندر گرافیکی صحنه فضایی
-         ======================================================================== */
-      function render() {
-        ctx.fillStyle = '#05060f';
-        ctx.fillRect(0, 0, width, height);
-
-        // سحابی‌های کهکشانی
-        for (const neb of nebulae) {
-          const sx = ((neb.x - camera.x * neb.parallax) % (width + 600) + (width + 600)) % (width + 600) - 300;
-          const sy = ((neb.y - camera.y * neb.parallax) % (height + 600) + (height + 600)) % (height + 600) - 300;
-
-          const grad = ctx.createRadialGradient(sx, sy, 10, sx, sy, neb.radius);
-          grad.addColorStop(0, neb.color);
-          grad.addColorStop(1, 'rgba(5, 6, 15, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(sx, sy, neb.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // ستاره‌های چشمک‌زن
-        for (const st of stars) {
-          const sx = ((st.x - camera.x * st.parallax) % width + width) % width;
-          const sy = ((st.y - camera.y * st.parallax) % height + height) % height;
-          const twinkle = 0.65 + 0.35 * Math.sin(globalTime * st.twinkleSpeed + st.twinklePhase);
-
-          ctx.globalAlpha = st.alpha * twinkle;
-          ctx.fillStyle = st.tint;
-          ctx.beginPath();
-          ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        // تبدیل مختصات دوربین و لرزش صفحه
-        ctx.save();
-        const shakeX = shakeIntensity > 0 ? (Math.random() * 2 - 1) * shakeIntensity : 0;
-        const shakeY = shakeIntensity > 0 ? (Math.random() * 2 - 1) * shakeIntensity : 0;
-
-        ctx.translate(width * 0.5 + shakeX, height * 0.5 + shakeY);
-        ctx.scale(camera.zoom, camera.zoom);
-        ctx.translate(-camera.x, -camera.y);
-
-        if (currentPlanet && targetPlanet) {
-          drawConnectorArc(currentPlanet, targetPlanet);
-        }
-
-        for (const p of planets) {
-          drawPlanet(p, p === currentPlanet, p === targetPlanet);
-        }
-
-        if ((gameState === STATE.ORBITING || gameState === STATE.MENU) && ship.alive) {
-          drawTrajectorySightline();
-        }
-
-        drawShipTrail();
-
-        for (const sw of shockwaves) {
-          const alpha = 1 - sw.life / sw.maxLife;
-          ctx.save();
-          ctx.strokeStyle = sw.color;
-          ctx.globalAlpha = alpha * 0.85;
-          ctx.lineWidth = sw.lineWidth;
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        for (const pt of particles) {
-          const alpha = 1 - pt.life / pt.maxLife;
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = pt.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.size * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        if (ship.alive) {
-          drawSpaceship();
-        }
-
-        // نمایش متن‌های شناور فارسی روی صفحه بازی
-        for (const ft of floatingTexts) {
-          const t = ft.life / ft.maxLife;
-          const alpha = t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8;
-          ctx.save();
-          ctx.globalAlpha = clamp(alpha, 0, 1);
-          ctx.textAlign = 'center';
-          ctx.direction = 'rtl';
-          ctx.font = '800 19px "Vazirmatn", "IRANSans", Tahoma, sans-serif';
-          ctx.fillStyle = ft.color;
-          ctx.shadowColor = ft.color;
-          ctx.shadowBlur = 12;
-          ctx.fillText(ft.text, ft.x, ft.y);
-
-          if (ft.subtext) {
-            ctx.font = '800 13px "Vazirmatn", "IRANSans", Tahoma, sans-serif';
-            ctx.fillStyle = '#22d3ee';
-            ctx.shadowColor = '#22d3ee';
-            ctx.fillText(ft.subtext, ft.x, ft.y + 22);
-          }
-          ctx.restore();
-        }
-
-        ctx.restore();
-      }
-
-      function drawConnectorArc(p1, p2) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 10]);
-        ctx.lineDashOffset = -globalTime * 24;
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawPlanet(p, isCurrent, isTarget) {
-        const pulse = Math.sin(p.pulsePhase) * 0.5 + 0.5;
-
-        if (isTarget) {
-          const capGrad = ctx.createRadialGradient(p.x, p.y, p.radius, p.x, p.y, p.captureRadius);
-          capGrad.addColorStop(0, 'rgba(34, 211, 238, 0.02)');
-          capGrad.addColorStop(0.75, 'rgba(34, 211, 238, 0.07)');
-          capGrad.addColorStop(1, 'rgba(217, 70, 239, 0.16)');
-          ctx.fillStyle = capGrad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.captureRadius, 0, Math.PI * 2);
-          ctx.fill();
-
-          // حلقه بیرونی محدوده تسخیر گرانشی
-          ctx.save();
-          ctx.strokeStyle = `rgba(34, 211, 238, ${0.45 + pulse * 0.35})`;
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([10, 7]);
-          ctx.lineDashOffset = globalTime * 28;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.captureRadius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-
-          // حلقه طلایی امتیاز عالی (مدار ایده‌آل)
-          ctx.save();
-          ctx.strokeStyle = `rgba(251, 191, 36, ${0.42 + pulse * 0.3})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.orbitRadius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        } else if (isCurrent) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([4, 6]);
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.orbitRadius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // هاله اتمسفر سیاره
-        const haloRadius = p.radius * 1.75;
-        const haloGrad = ctx.createRadialGradient(p.x, p.y, p.radius * 0.85, p.x, p.y, haloRadius);
-        haloGrad.addColorStop(0, p.theme.glow + '55');
-        haloGrad.addColorStop(1, 'rgba(5, 6, 15, 0)');
-        ctx.fillStyle = haloGrad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, haloRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        // کره سیاره
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.clip();
-
-        const bodyGrad = ctx.createRadialGradient(
-          p.x - p.radius * 0.35,
-          p.y - p.radius * 0.35,
-          p.radius * 0.1,
-          p.x,
-          p.y,
-          p.radius
-        );
-        bodyGrad.addColorStop(0, p.theme.ring);
-        bodyGrad.addColorStop(0.35, p.theme.core1);
-        bodyGrad.addColorStop(1, p.theme.core2);
-        ctx.fillStyle = bodyGrad;
-        ctx.fillRect(p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2);
-
-        ctx.fillStyle = 'rgba(5, 6, 15, 0.22)';
-        for (const c of p.craters) {
-          ctx.beginPath();
-          ctx.arc(p.x + c.rx, p.y + c.ry, c.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.strokeStyle = p.theme.ring;
-        ctx.lineWidth = 2.5;
-        ctx.globalAlpha = 0.65;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius - 1, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawTrajectorySightline() {
-        const tangentAngle = ship.orbitAngle + (Math.PI / 2) * ship.orbitDir;
-        const lineLen = 135;
-        const startX = ship.x + Math.cos(tangentAngle) * 16;
-        const startY = ship.y + Math.sin(tangentAngle) * 16;
-        const endX = startX + Math.cos(tangentAngle) * lineLen;
-        const endY = startY + Math.sin(tangentAngle) * lineLen;
-
-        let aligned = false;
-        if (targetPlanet) {
-          const toTargetX = targetPlanet.x - ship.x;
-          const toTargetY = targetPlanet.y - ship.y;
-          const dirX = Math.cos(tangentAngle);
-          const dirY = Math.sin(tangentAngle);
-          const proj = toTargetX * dirX + toTargetY * dirY;
-          if (proj > 0) {
-            const perpSq = (toTargetX * toTargetX + toTargetY * toTargetY) - proj * proj;
-            if (perpSq <= targetPlanet.captureRadius * targetPlanet.captureRadius) {
-              aligned = true;
-            }
-          }
-        }
-
-        ctx.save();
-        const grad = ctx.createLinearGradient(startX, startY, endX, endY);
-        if (aligned) {
-          grad.addColorStop(0, 'rgba(34, 211, 238, 0.95)');
-          grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
-          ctx.lineWidth = 2.5;
-        } else {
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.lineWidth = 1.8;
-        }
-
-        ctx.strokeStyle = grad;
-        ctx.setLineDash([5, 6]);
-        ctx.lineDashOffset = -globalTime * 42;
-        ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawShipTrail() {
-        if (ship.trail.length < 2) return;
-
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        for (let i = 1; i < ship.trail.length; i++) {
-          const p0 = ship.trail[i - 1];
-          const p1 = ship.trail[i];
-          const t = p1.life / p1.maxLife;
-
-          ctx.strokeStyle = gameState === STATE.LAUNCHED
-            ? `rgba(232, 121, 249, ${t * 0.75})`
-            : `rgba(34, 211, 238, ${t * 0.6})`;
-          ctx.lineWidth = t * 6.5;
-
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawSpaceship() {
-        ctx.save();
-        ctx.translate(ship.x, ship.y);
-        ctx.rotate(ship.angle);
-
-        const flameFlicker = 0.8 + Math.random() * 0.45;
-        const flameLen = (gameState === STATE.LAUNCHED ? 22 : 13) * flameFlicker;
-
-        const flameGrad = ctx.createLinearGradient(-8, 0, -8 - flameLen, 0);
-        flameGrad.addColorStop(0, '#ffffff');
-        flameGrad.addColorStop(0.35, '#22d3ee');
-        flameGrad.addColorStop(1, 'rgba(217, 70, 239, 0)');
-
-        ctx.fillStyle = flameGrad;
-        ctx.beginPath();
-        ctx.moveTo(-7, -4);
-        ctx.lineTo(-8 - flameLen, 0);
-        ctx.lineTo(-7, 4);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.shadowColor = '#22d3ee';
-        ctx.shadowBlur = 16;
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(14, 0);
-        ctx.lineTo(-10, -8.5);
-        ctx.lineTo(-6, 0);
-        ctx.lineTo(-10, 8.5);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#06b6d4';
-        ctx.beginPath();
-        ctx.moveTo(6, 0);
-        ctx.lineTo(-2, -3);
-        ctx.lineTo(-2, 3);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      /* ========================================================================
-         ۱۰. شروع حلقه اصلی بازی
-         ======================================================================== */
-      let lastTimestamp = 0;
-
-      function gameLoop(timestamp) {
-        if (!lastTimestamp) lastTimestamp = timestamp;
-        const rawDt = (timestamp - lastTimestamp) / 1000;
-        lastTimestamp = timestamp;
-
-        update(rawDt);
-        render();
-
-        requestAnimationFrame(gameLoop);
-      }
-
-      resetWorld(false);
-      requestAnimationFrame(gameLoop);
-    })();
-  </script>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let students=[],questions=[],grades={};
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function code(){return 'EM-'+Math.random().toString(36).slice(2,7).toUpperCase()}
+
+function renderStudents(){
+  const tb=$('students');
+  tb.innerHTML=students.length
+    ? students.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${esc(s.id)}</td><td><span class="studentcode">${s.code}</span></td><td><button class="btn danger" data-del="${i}">حذف</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="muted">هنوز دانشجویی ثبت نشده است.</td></tr>';
+  tb.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{students.splice(+b.dataset.del,1);renderStudents()});
+  const sel=$('gradeStudent');
+  sel.innerHTML=students.length
+    ? students.map((s,i)=>`<option value="${i}">${esc(s.name)} — ${esc(s.id)}</option>`).join('')
+    : '<option value="">ابتدا دانشجو اضافه کنید</option>';
+}
+
+function addStudent(name='',id=''){
+  const n=name||prompt('نام و نام خانوادگی دانشجو:');if(!n)return;
+  const sid=id||prompt('شماره دانشجویی:')||'ثبت‌نشده';
+  students.push({name:n.trim(),id:sid.trim(),code:code()});
+  renderStudents();
+}
+$('addStudent').onclick=()=>addStudent();
+$('sampleRoster').onclick=()=>{
+  students=[
+    {name:'علی رضایی',id:'۱۴۰۲۱۲۳۴۵',code:code()},
+    {name:'سارا محمدی',id:'۱۴۰۲۱۲۳۴۶',code:code()},
+    {name:'مهدی کریمی',id:'۱۴۰۲۱۲۳۴۷',code:code()}
+  ];
+  renderStudents();
+};
+
+$('csvFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const t=await f.text();
+  const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
+  let count=0;
+  lines.forEach((line,i)=>{
+    const a=line.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''));
+    const isHeader=/نام|name/i.test(a[0]||'');
+    if(a.length>=2&&!isHeader){ if(a[0]&&a[1]){students.push({name:a[0],id:a[1],code:code()});count++} }
+  });
+  renderStudents();
+  $('rosterFiles').textContent=`${f.name} — ${count} ردیف وارد شد.`;
+};
+
+function showFiles(ids,target){
+  const fs=[...$(ids).files];
+  $(target).textContent=fs.length?fs.map(f=>`${f.name} (${Math.round(f.size/1024)} KB)`).join('، '):'';
+}
+$('rosterImage').onchange=()=>showFiles('rosterImage','rosterFiles');
+['questionFile','answerFile'].forEach(id=>$(id).onchange=()=>{
+  $('examFiles').textContent=['questionFile','answerFile']
+    .flatMap(x=>[...$(x).files].map(f=>(x==='questionFile'?'سؤال: ':'پاسخ: ')+f.name)).join(' | ');
+});
+$('papers').onchange=()=>showFiles('papers','paperList');
+
+function renderQuestions(){
+  const root=$('questions');
+  root.innerHTML=questions.map((q,i)=>`
+    <div class="qrow">
+      <div class="qhead">
+        <b>سؤال ${i+1}</b>
+        <button class="btn danger" data-qdel="${i}">حذف</button>
+      </div>
+      <div class="field">
+        <label>متن سؤال</label>
+        <textarea data-qtext="${i}">${esc(q.text)}</textarea>
+      </div>
+      <div class="grid" style="margin-top:8px">
+        <div class="field"><label>بارم کل</label><input type="number" min="0" step="0.25" data-qtotal="${i}" value="${q.total}"></div>
+        <div class="field"><label>معیار تصحیح</label><input data-qnote="${i}" value="${esc(q.note||'')}"></div>
+      </div>
+      <b style="display:block;margin-top:12px;font-size:12px;color:#334155">مراحل حل</b>
+      ${q.steps.map((s,j)=>`
+        <div class="steps">
+          <input data-steptext="${i}-${j}" value="${esc(s.text)}" placeholder="شرح مرحله">
+          <input type="number" min="0" step="0.25" data-stepval="${i}-${j}" value="${s.score}" aria-label="نمره مرحله">
+        </div>
+      `).join('')}
+      <button class="btn outline" style="margin-top:10px" data-addstep="${i}">+ مرحله</button>
+    </div>
+  `).join('');
+
+  root.querySelectorAll('[data-qdel]').forEach(b=>b.onclick=()=>{questions.splice(+b.dataset.qdel,1);renderQuestions();renderGrading()});
+  root.querySelectorAll('[data-addstep]').forEach(b=>b.onclick=()=>{questions[+b.dataset.addstep].steps.push({text:'',score:0});renderQuestions()});
+  root.querySelectorAll('textarea[data-qtext]').forEach(x=>x.onchange=()=>questions[+x.dataset.qtext].text=x.value);
+  root.querySelectorAll('[data-qtotal]').forEach(x=>x.onchange=()=>questions[+x.dataset.qtotal].total=+x.value);
+  root.querySelectorAll('[data-qnote]').forEach(x=>x.onchange=()=>questions[+x.dataset.qnote].note=x.value);
+  root.querySelectorAll('[data-steptext]').forEach(x=>x.onchange=()=>{let[i,j]=x.dataset.steptext.split('-').map(Number);questions[i].steps[j].text=x.value});
+  root.querySelectorAll('[data-stepval]').forEach(x=>x.onchange=()=>{
+    let[i,j]=x.dataset.stepval.split('-').map(Number);
+    questions[i].steps[j].score=+x.value;
+    questions[i].total=questions[i].steps.reduce((a,s)=>a+(+s.score||0),0);
+    renderQuestions();
+  });
+}
+
+$('addQuestion').onclick=()=>{
+  questions.push({text:'سؤال جدید',total:2,note:'',steps:[{text:'روش یا فرمول',score:1},{text:'محاسبات و نتیجه',score:1}]});
+  renderQuestions();renderGrading();
+};
+
+function renderGrading(){
+  const root=$('grading');
+  if(!questions.length){root.innerHTML='<p class="muted">ابتدا سؤال‌ها را اضافه کنید.</p>';return}
+  root.innerHTML=questions.map((q,i)=>`
+    <div class="qrow">
+      <b>سؤال ${i+1}</b>
+      <div class="muted" style="margin-bottom:8px">بارم: ${q.total}</div>
+      ${q.steps.map((s,j)=>`
+        <div class="steps">
+          <label>${esc(s.text||'مرحله '+(j+1))} <span class="muted">(${s.score})</span></label>
+          <input type="number" min="0" max="${s.score}" step="0.25" value="0" data-g="${i}-${j}">
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+$('saveGrade').onclick=()=>{
+  const si=$('gradeStudent').value;
+  if(si===''){alert('ابتدا دانشجو را انتخاب کنید.');return}
+  let total=0,max=0,valid=true;
+  document.querySelectorAll('[data-g]').forEach(x=>{
+    const[i,j]=x.dataset.g.split('-').map(Number);
+    const cap=questions[i].steps[j].score;
+    let v=Number(x.value)||0;
+    if(v<0||v>cap){alert('نمره خارج از بازه مجاز است.');x.focus();valid=false;return}
+    total+=v;max+=cap;
+  });
+  if(!valid)return;
+  const s=students[+si];
+  grades[s.id]={name:s.name,id:s.id,score:total,max};
+  const pct=max>0?Math.round((total/max)*100):0;
+  $('gradeSummary').innerHTML=`
+    <div class="gradeline"><span class="score">${esc(s.name)}</span><span class="muted">${total} از ${max}</span></div>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+  `;
+};
+
+$('exportCsv').onclick=()=>{
+  const rows=[['نام','شماره دانشجویی','نمره','بارم کل'],...students.map(s=>{
+    const g=grades[s.id]||{};return[s.name,s.id,g.score??'',g.max??''];
+  })];
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='azmoonyar-grades.csv';a.click();URL.revokeObjectURL(a.href);
+};
+
+// demo
+$('loadDemo').onclick=()=>{
+  $('demoPanel').classList.remove('hidden');
+  $('demoPanel').classList.add('reveal');
+  $('demoPanel').scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('closeDemo').onclick=()=>$('demoPanel').classList.add('hidden');
+
+$('applyDemo').onclick=()=>{
+  if(!confirm('اطلاعات فعلی با نمونه جایگزین شود؟'))return;
+  $('course').value='ریاضی عمومی';
+  $('group').value='گروه ۲';
+  $('term').value='نیمسال اول ۱۴۰۵';
+  $('teacher').value='استاد نمونه';
+  students=[
+    {name:'علی رضایی',id:'۱۴۰۲۱۲۳۴۵',code:'EM-DEMO1'},
+    {name:'سارا محمدی',id:'۱۴۰۲۱۲۳۴۶',code:'EM-DEMO2'},
+    {name:'مهدی کریمی',id:'۱۴۰۲۱۲۳۴۷',code:'EM-DEMO3'}
+  ];
+  questions=[
+    {text:'انتگرال نامعین (2x + 3) را محاسبه کنید.',total:2,note:'ثابت انتگرال فراموش نشود.',steps:[
+      {text:'انتگرال 2x → x²',score:0.75},
+      {text:'انتگرال 3 → 3x',score:0.75},
+      {text:'افزودن C',score:0.5}
+    ]},
+    {text:'مفهوم مشتق را توضیح دهید.',total:2,note:'اشاره به نرخ تغییر لحظه‌ای.',steps:[
+      {text:'نرخ تغییر تابع',score:1},
+      {text:'شیب خط مماس',score:1}
+    ]}
+  ];
+  grades={'۱۴۰۲۱۲۳۴۵':{name:'علی رضایی',id:'۱۴۰۲۱۲۳۴۵',score:3.25,max:4}};
+  renderStudents();renderQuestions();renderGrading();
+  $('gradeStudent').value='0';
+  $('gradeSummary').innerHTML=`
+    <div class="gradeline"><span class="score">علی رضایی</span><span class="muted">۳٫۲۵ از ۴</span></div>
+    <div class="progress"><div style="width:81%"></div></div>
+  `;
+  $('examFiles').textContent='نمونه: برگه سؤال (PDF) و پاسخ‌نامه (PDF)';
+  $('paperList').textContent='نمونه: ۳ برگه آماده تطبیق';
+  $('rosterFiles').textContent='نمونه: ۳ دانشجو';
+  $('demoPanel').classList.add('hidden');
+  document.querySelectorAll('.card')[1].scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+// init
+renderStudents();renderQuestions();renderGrading();
+
+// reveal animation
+window.addEventListener('load',()=>{
+  document.querySelectorAll('.card:not(.hidden)').forEach((c,i)=>{
+    setTimeout(()=>c.classList.add('reveal'),i*80);
+  });
+});
+</script>
 </body>
 </html>

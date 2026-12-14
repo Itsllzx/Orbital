@@ -1,661 +1,1632 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>آزمون‌یار | دستیار تصحیح آزمون</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#0f172a;--muted:#64748b;--line:rgba(15,23,42,.06);
-  --primary:#4f46e5;--primary-2:#06b6d4;
-  --success:#10b981;--warn:#f59e0b;--danger:#ef4444;
-  --glass:rgba(255,255,255,.65);--glass-border:rgba(255,255,255,.7);
-  --shadow:0 8px 32px rgba(79,70,229,.08);
-  --radius:20px;--radius-sm:12px;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{
-  font-family:'Vazirmatn',Tahoma,sans-serif;
-  background:linear-gradient(160deg,#eef2ff 0%,#f8fafc 100%);
-  color:var(--ink);font-size:14px;line-height:1.7;
-  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
-}
-.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.35;pointer-events:none;z-index:0;animation:float 18s ease-in-out infinite}
-.blob-1{width:420px;height:420px;background:radial-gradient(circle,#818cf8,#c7d2fe);top:-100px;right:-120px}
-.blob-2{width:380px;height:380px;background:radial-gradient(circle,#67e8f9,#a5f3fc);bottom:-140px;left:-100px;animation-delay:-9s}
-@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.08)}}
-@media(prefers-reduced-motion:reduce){.blob{animation:none!important}*{transition:none!important;animation:none!important}}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>مدار: آخرین چرخش | ORBITAL: THE LAST ORBIT</title>
+  <style>
+    :root {
+      --bg-deep: #050712;
+      --bg-panel: rgba(12, 18, 38, 0.72);
+      --border-glass: rgba(125, 211, 252, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --magenta: #ec4899;
+      --gold: #fbbf24;
+      --danger: #fb7185;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
 
-.wrap{max-width:1140px;margin:0 auto;padding:20px;position:relative;z-index:1}
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-/* header */
-.top{
-  position:sticky;top:12px;z-index:20;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:12px 18px;margin-bottom:22px;
-  background:rgba(255,255,255,.55);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border:1px solid var(--glass-border);border-radius:18px;
-  box-shadow:var(--shadow);
-}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:44px;height:44px;border-radius:14px;
-  background:linear-gradient(135deg,#4f46e5,#06b6d4);
-  display:grid;place-items:center;color:#fff;
-  box-shadow:0 6px 16px rgba(79,70,229,.35);
-}
-.logo svg{width:22px;height:22px}
-.brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px}
-.brand .subtitle{font-size:12px;color:var(--muted);margin-top:1px}
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 35%, #111836 0%, var(--bg-deep) 75%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Vazirmatn", "Segoe UI", Roboto, sans-serif;
+    }
 
-/* buttons */
-.btn{
-  border:0;border-radius:12px;padding:10px 16px;
-  font:inherit;font-size:13px;font-weight:500;cursor:pointer;
-  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
-  display:inline-flex;align-items:center;gap:6px;
-}
-.btn svg{width:16px;height:16px}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translateY(0)}
-.btn{
-  background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;
-  box-shadow:0 6px 18px rgba(79,70,229,.3);
-}
-.btn:hover{box-shadow:0 10px 24px rgba(79,70,229,.4)}
-.btn.secondary{background:rgba(79,70,229,.08);color:#4338ca;box-shadow:none}
-.btn.secondary:hover{background:rgba(79,70,229,.14)}
-.btn.outline{background:rgba(255,255,255,.7);border:1px solid var(--line);color:#334155;box-shadow:none}
-.btn.outline:hover{background:rgba(255,255,255,.95)}
-.btn.danger{background:rgba(239,68,68,.08);color:#dc2626;box-shadow:none;padding:6px 12px;font-size:12px}
-.btn.danger:hover{background:rgba(239,68,68,.14)}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
 
-/* layout */
-.layout{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
-.side{
-  position:sticky;top:96px;
-  padding:12px;
-  background:rgba(255,255,255,.55);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border:1px solid var(--glass-border);border-radius:var(--radius);
-  box-shadow:var(--shadow);height:max-content;
-}
-.nav{
-  display:flex;align-items:center;gap:10px;
-  padding:10px 12px;border-radius:10px;
-  color:#475569;font-size:13px;font-weight:500;cursor:pointer;
-  transition:background .15s,color .15s;position:relative;
-}
-.nav svg{width:16px;height:16px;flex-shrink:0}
-.nav:hover{background:rgba(79,70,229,.06);color:#4338ca}
-.nav.active{
-  background:linear-gradient(90deg,rgba(79,70,229,.12),rgba(6,182,212,.06));
-  color:#4338ca;font-weight:600;
-}
-.nav.active::after{
-  content:'';position:absolute;right:-1px;top:8px;bottom:8px;
-  width:3px;border-radius:3px;
-  background:linear-gradient(180deg,#4f46e5,#06b6d4);
-}
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+    }
 
-/* cards */
-.content{min-width:0;display:flex;flex-direction:column;gap:16px}
-.card{
-  background:var(--glass);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid var(--glass-border);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:22px;
-  opacity:0;transform:translateY(12px);
-  transition:opacity .5s ease,transform .5s ease;
-}
-.card.reveal{opacity:1;transform:translateY(0)}
-.card.demo{
-  background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(6,182,212,.05));
-  border-color:rgba(79,70,229,.2);
-}
-.card h2{
-  font-size:16px;margin:0 0 14px;font-weight:700;letter-spacing:-.2px;
-  display:flex;align-items:center;gap:8px;
-}
-.card h2 .num{
-  display:inline-grid;place-items:center;width:26px;height:26px;
-  border-radius:8px;background:linear-gradient(135deg,#4f46e5,#06b6d4);
-  color:#fff;font-size:12px;font-weight:700;
-}
-.card h3{font-size:14px;margin:0 0 10px;font-weight:600}
+    .hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-/* grids & fields */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:12px;font-weight:600;color:#334155}
-.field input,.field select,.field textarea{
-  font:inherit;font-size:13px;padding:10px 12px;
-  border:1px solid var(--line);border-radius:10px;
-  background:rgba(255,255,255,.8);color:var(--ink);
-  transition:box-shadow .18s,border-color .18s;min-width:0;
-}
-.field input:focus,.field select:focus,.field textarea:focus{
-  outline:none;border-color:rgba(79,70,229,.4);
-  box-shadow:0 0 0 4px rgba(79,70,229,.1);
-}
-.field input:disabled{background:rgba(241,245,249,.8);color:var(--muted)}
-.field textarea{min-height:70px;resize:vertical}
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-/* drop */
-.drop{
-  border:1.5px dashed rgba(79,70,229,.3);
-  background:rgba(79,70,229,.03);
-  border-radius:14px;padding:20px;text-align:center;
-  transition:border-color .18s,background .18s;
-}
-.drop:hover{border-color:rgba(79,70,229,.5);background:rgba(79,70,229,.06)}
-.drop b{font-size:13px;display:block;margin-top:6px;font-weight:600}
-.drop .drop-icon{
-  width:36px;height:36px;border-radius:10px;margin:0 auto 8px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,rgba(79,70,229,.15),rgba(6,182,212,.1));
-  color:#4f46e5;
-}
-.drop .drop-icon svg{width:20px;height:20px}
-.drop input[type=file]{display:block;width:100%;margin-top:10px;font-size:11px;color:var(--muted)}
-.drop .hint{font-size:11px;color:var(--muted);margin-top:4px}
+    .glass-pill {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      min-width: 78px;
+    }
 
-/* table */
-.tablewrap{overflow:auto;border-radius:12px;border:1px solid var(--line);margin-top:14px}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-th{color:var(--muted);font-weight:600;font-size:12px;background:rgba(248,250,252,.6)}
-tbody tr{transition:background .15s}
-tbody tr:hover{background:rgba(79,70,229,.03)}
-.studentcode{
-  font-family:ui-monospace,'SF Mono',Menlo,monospace;direction:ltr;
-  display:inline-block;font-weight:600;font-size:11px;color:#4338ca;
-  background:rgba(79,70,229,.08);padding:3px 8px;border-radius:6px;
-}
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
 
-/* question rows */
-.qrow{
-  background:rgba(255,255,255,.5);
-  border:1px solid var(--line);border-radius:14px;
-  padding:14px;margin-top:12px;
-}
-.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
-.qhead b{font-size:13px;font-weight:600}
-.steps{display:grid;grid-template-columns:1fr 100px;gap:8px;margin-top:8px}
-.steps input{
-  font:inherit;font-size:13px;padding:8px 10px;
-  border:1px solid var(--line);border-radius:8px;min-width:0;
-  background:rgba(255,255,255,.8);
-}
-.steps input:focus{outline:none;border-color:rgba(79,70,229,.4);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
-.steps label{font-size:12px;color:#334155;align-self:center}
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
 
-/* utility */
-.hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.filelist{font-size:12px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
-.info,.note{
-  border-radius:10px;padding:10px 12px;font-size:12px;margin-top:12px;
-  display:flex;align-items:flex-start;gap:8px;line-height:1.6;
-}
-.info{background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.14);color:#4338ca}
-.note{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#92400e}
-.info svg,.note svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
-.score{font-weight:700;color:var(--success)}
-.progress{height:6px;border-radius:6px;background:rgba(79,70,229,.1);overflow:hidden;margin-top:8px}
-.progress>div{height:100%;background:linear-gradient(90deg,#4f46e5,#06b6d4);border-radius:6px;transition:width .6s ease}
-.gradeline{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0 10px}
+    .stat-value.cyan { color: var(--cyan); }
+    .stat-value.gold { color: var(--gold); }
 
-/* responsive */
-@media(max-width:900px){
-  .layout{grid-template-columns:1fr}
-  .side{
-    position:static;display:flex;gap:4px;overflow-x:auto;padding:8px;
-    scrollbar-width:none;
-  }
-  .side::-webkit-scrollbar{display:none}
-  .nav{white-space:nowrap;flex-shrink:0}
-  .nav.active::after{right:8px;left:8px;top:auto;bottom:4px;width:auto;height:2px}
-}
-@media(max-width:600px){
-  .wrap{padding:12px}
-  .grid{grid-template-columns:1fr}
-  .card{padding:16px}
-  .top{padding:10px 12px;top:8px}
-  .brand h1{font-size:16px}
-  .logo{width:38px;height:38px;border-radius:12px}
-  .logo svg{width:19px;height:19px}
-  .steps{grid-template-columns:1fr 76px}
-}
-</style>
+    .controls-top {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      min-width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-bar {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .shield-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      border-color: #ecfeff;
+    }
+
+    .shield-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+    }
+
+    .shield-badge.ready {
+      background: rgba(34, 211, 238, 0.25);
+      border-color: var(--cyan);
+      color: #cffafe;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+    }
+
+    .launch-btn {
+      pointer-events: auto;
+      min-height: 52px;
+      padding: 0 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(168, 85, 247, 0.32));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(34, 211, 238, 0.22);
+      transition: transform 0.14s ease;
+    }
+
+    .launch-btn:active {
+      transform: scale(0.96);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left));
+      background: rgba(5, 7, 18, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.22s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(19, 28, 58, 0.88), rgba(10, 15, 32, 0.92));
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .badge-top {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #f3e8ff;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 900;
+      background: linear-gradient(90deg, #67e8f9, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .guide-list {
+      text-align: right;
+      background: rgba(7, 11, 24, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .guide-item strong {
+      color: var(--cyan);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--magenta));
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+
+    .summary-box {
+      background: rgba(7, 11, 24, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .rank-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+    }
+
+    .error-banner {
+      position: fixed;
+      bottom: calc(76px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(190, 18, 60, 0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      display: none;
+      max-width: 92vw;
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .card {
+        padding: 16px 20px;
+      }
+      .guide-list {
+        gap: 6px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+      .glass-pill {
+        padding: 6px 10px;
+        min-width: 66px;
+      }
+      .stat-value {
+        font-size: 15px;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="blob blob-1"></div>
-<div class="blob blob-2"></div>
+  <canvas id="gameCanvas"></canvas>
 
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+  <div class="hud" id="hud">
+    <div class="hud-top">
+      <div class="stats-group">
+        <div class="glass-pill">
+          <span class="stat-label">امتیاز</span>
+          <span class="stat-value cyan" id="scoreVal">۰</span>
+        </div>
+        <div class="glass-pill">
+          <span class="stat-label">رکورد</span>
+          <span class="stat-value gold" id="bestVal">۰</span>
+        </div>
+        <div class="glass-pill">
+          <span class="stat-label">کمبو</span>
+          <span class="stat-value" id="comboVal">×۱</span>
+        </div>
       </div>
-      <div>
-        <h1>آزمون‌یار</h1>
-        <div class="subtitle">دستیار تصحیح آزمون</div>
+
+      <div class="controls-top">
+        <button class="icon-btn" id="restartTopBtn" title="شروع مجدد" aria-label="شروع مجدد">↻</button>
+        <button class="icon-btn" id="muteBtn" title="قطع یا وصل صدا" aria-label="قطع یا وصل صدا">🔊</button>
       </div>
     </div>
-    <button class="btn" id="loadDemo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.9 5.8L20 9.5l-5.8 1.9L12 17l-1.9-5.6L4 9.5l5.8-1.7z"/></svg>
-      نمایش نمونه
-    </button>
-  </header>
 
-  <div class="layout">
-    <aside class="side">
-      <div class="nav active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        مشخصات آزمون
+    <div class="hud-bottom">
+      <div class="status-bar">
+        <span>غبار ستاره‌ای:</span>
+        <div class="shield-dots" id="dustDots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <span class="shield-badge" id="shieldBadge">سپر خاموش</span>
       </div>
-      <div class="nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        فهرست گروه
-      </div>
-      <div class="nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        سؤال و پاسخ‌نامه
-      </div>
-      <div class="nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        برگه‌های دانشجویان
-      </div>
-      <div class="nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        تصحیح و گزارش
-      </div>
-    </aside>
 
-    <main class="content">
-      <!-- demo panel -->
-      <section class="card demo hidden" id="demoPanel">
-        <div class="qhead">
-          <h2 style="margin:0">نمونه نمایشی</h2>
-          <button class="btn outline" id="closeDemo">بستن</button>
-        </div>
-        <div class="grid" style="margin-top:12px">
-          <div>
-            <b>ریاضی عمومی — گروه ۲</b>
-            <div class="muted">۳ دانشجوی نمونه</div>
-          </div>
-          <div>
-            <b>آزمون انتگرال‌گیری</b>
-            <div class="muted">۲ سؤال با نمره‌دهی مرحله‌ای</div>
-          </div>
-        </div>
-        <div class="note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          فایل‌ها و نمره‌ها صرفاً نمایشی هستند.
-        </div>
-        <div class="actions">
-          <button class="btn" id="applyDemo">بارگذاری نمونه</button>
-        </div>
-      </section>
-
-      <!-- 1 -->
-      <section class="card">
-        <h2><span class="num">۱</span>مشخصات آزمون</h2>
-        <div class="grid">
-          <div class="field"><label>نام درس</label><input id="course" placeholder="ریاضی عمومی"></div>
-          <div class="field"><label>گروه</label><input id="group" placeholder="گروه ۲"></div>
-          <div class="field"><label>نیمسال</label><input id="term" placeholder="نیمسال اول ۱۴۰۵"></div>
-          <div class="field"><label>نام استاد</label><input id="teacher" placeholder="نام استاد"></div>
-        </div>
-      </section>
-
-      <!-- 2 -->
-      <section class="card">
-        <h2><span class="num">۲</span>فهرست دانشجویان</h2>
-        <div class="grid">
-          <div class="drop">
-            <div class="drop-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            </div>
-            <b>Excel / CSV</b>
-            <div class="hint">نام، شماره دانشجویی</div>
-            <input id="csvFile" type="file" accept=".csv,text/csv">
-          </div>
-          <div class="drop">
-            <div class="drop-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            </div>
-            <b>تصویر یا PDF</b>
-            <div class="hint">استخراج با OCR</div>
-            <input id="rosterImage" type="file" accept="image/*,.pdf">
-          </div>
-        </div>
-        <div id="rosterFiles" class="filelist"></div>
-        <div class="actions">
-          <button class="btn" id="addStudent">+ افزودن دانشجو</button>
-          <button class="btn secondary" id="sampleRoster">فهرست نمونه</button>
-        </div>
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr><th>نام</th><th>شماره دانشجویی</th><th>کد اختصاصی</th><th></th></tr>
-            </thead>
-            <tbody id="students">
-              <tr><td colspan="4" class="muted">هنوز دانشجویی ثبت نشده است.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          برای هر دانشجو یک کد اختصاصی ساخته می‌شود.
-        </div>
-      </section>
-
-      <!-- 3 -->
-      <section class="card">
-        <h2><span class="num">۳</span>سؤال‌ها و پاسخ‌نامه</h2>
-        <div class="grid">
-          <div class="drop">
-            <div class="drop-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            </div>
-            <b>برگه سؤال‌ها</b>
-            <div class="hint">PDF یا تصویر</div>
-            <input id="questionFile" type="file" multiple accept="image/*,.pdf">
-          </div>
-          <div class="drop">
-            <div class="drop-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-            <b>پاسخ‌نامه / راهنمای تصحیح</b>
-            <div class="hint">همراه مراحل و بارم</div>
-            <input id="answerFile" type="file" multiple accept="image/*,.pdf">
-          </div>
-        </div>
-        <div id="examFiles" class="filelist"></div>
-        <div class="info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          پس از استخراج، خروجی برای تأیید استاد نمایش داده می‌شود.
-        </div>
-        <div style="margin-top:18px">
-          <h3>سؤال‌ها و معیار نمره‌دهی</h3>
-          <div id="questions"></div>
-          <div class="actions">
-            <button class="btn secondary" id="addQuestion">+ افزودن سؤال</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4 -->
-      <section class="card">
-        <h2><span class="num">۴</span>برگه‌های دانشجویان</h2>
-        <div class="drop">
-          <div class="drop-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </div>
-          <b>انتخاب برگه‌ها</b>
-          <div class="hint">چند فایل هم‌زمان</div>
-          <input id="papers" type="file" multiple accept="image/*,.pdf">
-        </div>
-        <div id="paperList" class="filelist"></div>
-        <div class="grid" style="margin-top:14px">
-          <div class="field">
-            <label>تطبیق برگه</label>
-            <select id="matchMode">
-              <option value="hybrid">ترکیبی (نام + کد اختصاصی)</option>
-              <option value="name">نام و شماره دانشجویی</option>
-              <option value="code">کد اختصاصی</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>وضعیت تشخیص</label>
-            <input value="در انتظار پردازش" disabled>
-          </div>
-        </div>
-        <div class="note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          در صورت ابهام، برگه برای بررسی استاد باقی می‌ماند.
-        </div>
-      </section>
-
-      <!-- 5 -->
-      <section class="card">
-        <h2><span class="num">۵</span>تصحیح و گزارش</h2>
-        <div class="field" style="margin-bottom:14px">
-          <label>دانشجو</label>
-          <select id="gradeStudent"><option value="">ابتدا دانشجو اضافه کنید</option></select>
-        </div>
-        <div id="grading"></div>
-        <div class="actions">
-          <button class="btn" id="saveGrade">ثبت نمره</button>
-          <button class="btn secondary" id="exportCsv">خروجی CSV</button>
-        </div>
-        <div id="gradeSummary" style="margin-top:14px"></div>
-      </section>
-
-      <footer>آزمون‌یار · فایل‌ها فقط در مرورگر شما پردازش می‌شوند.</footer>
-    </main>
+      <button class="launch-btn" id="launchBtn">پرتاب (Space)</button>
+    </div>
   </div>
-</div>
 
-<script>
-const $=id=>document.getElementById(id);
-let students=[],questions=[],grades={};
-
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function code(){return 'EM-'+Math.random().toString(36).slice(2,7).toUpperCase()}
-
-function renderStudents(){
-  const tb=$('students');
-  tb.innerHTML=students.length
-    ? students.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${esc(s.id)}</td><td><span class="studentcode">${s.code}</span></td><td><button class="btn danger" data-del="${i}">حذف</button></td></tr>`).join('')
-    : '<tr><td colspan="4" class="muted">هنوز دانشجویی ثبت نشده است.</td></tr>';
-  tb.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{students.splice(+b.dataset.del,1);renderStudents()});
-  const sel=$('gradeStudent');
-  sel.innerHTML=students.length
-    ? students.map((s,i)=>`<option value="${i}">${esc(s.name)} — ${esc(s.id)}</option>`).join('')
-    : '<option value="">ابتدا دانشجو اضافه کنید</option>';
-}
-
-function addStudent(name='',id=''){
-  const n=name||prompt('نام و نام خانوادگی دانشجو:');if(!n)return;
-  const sid=id||prompt('شماره دانشجویی:')||'ثبت‌نشده';
-  students.push({name:n.trim(),id:sid.trim(),code:code()});
-  renderStudents();
-}
-$('addStudent').onclick=()=>addStudent();
-$('sampleRoster').onclick=()=>{
-  students=[
-    {name:'علی رضایی',id:'۱۴۰۲۱۲۳۴۵',code:code()},
-    {name:'سارا محمدی',id:'۱۴۰۲۱۲۳۴۶',code:code()},
-    {name:'مهدی کریمی',id:'۱۴۰۲۱۲۳۴۷',code:code()}
-  ];
-  renderStudents();
-};
-
-$('csvFile').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const t=await f.text();
-  const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
-  let count=0;
-  lines.forEach((line,i)=>{
-    const a=line.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''));
-    const isHeader=/نام|name/i.test(a[0]||'');
-    if(a.length>=2&&!isHeader){ if(a[0]&&a[1]){students.push({name:a[0],id:a[1],code:code()});count++} }
-  });
-  renderStudents();
-  $('rosterFiles').textContent=`${f.name} — ${count} ردیف وارد شد.`;
-};
-
-function showFiles(ids,target){
-  const fs=[...$(ids).files];
-  $(target).textContent=fs.length?fs.map(f=>`${f.name} (${Math.round(f.size/1024)} KB)`).join('، '):'';
-}
-$('rosterImage').onchange=()=>showFiles('rosterImage','rosterFiles');
-['questionFile','answerFile'].forEach(id=>$(id).onchange=()=>{
-  $('examFiles').textContent=['questionFile','answerFile']
-    .flatMap(x=>[...$(x).files].map(f=>(x==='questionFile'?'سؤال: ':'پاسخ: ')+f.name)).join(' | ');
-});
-$('papers').onchange=()=>showFiles('papers','paperList');
-
-function renderQuestions(){
-  const root=$('questions');
-  root.innerHTML=questions.map((q,i)=>`
-    <div class="qrow">
-      <div class="qhead">
-        <b>سؤال ${i+1}</b>
-        <button class="btn danger" data-qdel="${i}">حذف</button>
+  <!-- منوی شروع -->
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <div class="badge-top">آرکید فضایی • نسخه مستقل</div>
+      <h1>مدار: آخرین چرخش</h1>
+      <p class="subtitle">
+        در مدار سیارات بچرخید، زمان مناسب را شکار کنید و سفینه را در میدان گرانشی سیاره مقصد فرود آورید.
+      </p>
+      <div class="guide-list">
+        <div class="guide-item"><strong>پرتاب:</strong> کلیک، لمس صفحه یا دکمه <strong>Space</strong>.</div>
+        <div class="guide-item"><strong>فرود عالی:</strong> ورود به حلقه طلایی امتیاز بیشتر و افزایش کمبو می‌دهد.</div>
+        <div class="guide-item"><strong>خطر:</strong> از کادر خارج نشوید و در <strong>ستاره‌های تپنده</strong> بیش از حد معطل نکنید.</div>
+        <div class="guide-item"><strong>سپر مداری:</strong> با جمع‌آوری ۳ غبار ستاره‌ای، خطای پرتاب را خنثی کنید.</div>
       </div>
-      <div class="field">
-        <label>متن سؤال</label>
-        <textarea data-qtext="${i}">${esc(q.text)}</textarea>
-      </div>
-      <div class="grid" style="margin-top:8px">
-        <div class="field"><label>بارم کل</label><input type="number" min="0" step="0.25" data-qtotal="${i}" value="${q.total}"></div>
-        <div class="field"><label>معیار تصحیح</label><input data-qnote="${i}" value="${esc(q.note||'')}"></div>
-      </div>
-      <b style="display:block;margin-top:12px;font-size:12px;color:#334155">مراحل حل</b>
-      ${q.steps.map((s,j)=>`
-        <div class="steps">
-          <input data-steptext="${i}-${j}" value="${esc(s.text)}" placeholder="شرح مرحله">
-          <input type="number" min="0" step="0.25" data-stepval="${i}-${j}" value="${s.score}" aria-label="نمره مرحله">
-        </div>
-      `).join('')}
-      <button class="btn outline" style="margin-top:10px" data-addstep="${i}">+ مرحله</button>
+      <button class="primary-btn" id="startBtn">شروع پرواز</button>
     </div>
-  `).join('');
+  </div>
 
-  root.querySelectorAll('[data-qdel]').forEach(b=>b.onclick=()=>{questions.splice(+b.dataset.qdel,1);renderQuestions();renderGrading()});
-  root.querySelectorAll('[data-addstep]').forEach(b=>b.onclick=()=>{questions[+b.dataset.addstep].steps.push({text:'',score:0});renderQuestions()});
-  root.querySelectorAll('textarea[data-qtext]').forEach(x=>x.onchange=()=>questions[+x.dataset.qtext].text=x.value);
-  root.querySelectorAll('[data-qtotal]').forEach(x=>x.onchange=()=>questions[+x.dataset.qtotal].total=+x.value);
-  root.querySelectorAll('[data-qnote]').forEach(x=>x.onchange=()=>questions[+x.dataset.qnote].note=x.value);
-  root.querySelectorAll('[data-steptext]').forEach(x=>x.onchange=()=>{let[i,j]=x.dataset.steptext.split('-').map(Number);questions[i].steps[j].text=x.value});
-  root.querySelectorAll('[data-stepval]').forEach(x=>x.onchange=()=>{
-    let[i,j]=x.dataset.stepval.split('-').map(Number);
-    questions[i].steps[j].score=+x.value;
-    questions[i].total=questions[i].steps.reduce((a,s)=>a+(+s.score||0),0);
-    renderQuestions();
-  });
-}
+  <!-- منوی پایان بازی -->
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="card">
+      <div class="badge-top" id="deathReasonBadge">سفینه از مدار خارج شد</div>
+      <h1>پایان ماموریت</h1>
+      <p class="subtitle" id="rankSubtitle">رتبه فضایی شما ثبت شد</p>
+      <div class="rank-pill" id="rankBadge">کاوشگر تازه‌کار</div>
 
-$('addQuestion').onclick=()=>{
-  questions.push({text:'سؤال جدید',total:2,note:'',steps:[{text:'روش یا فرمول',score:1},{text:'محاسبات و نتیجه',score:1}]});
-  renderQuestions();renderGrading();
-};
-
-function renderGrading(){
-  const root=$('grading');
-  if(!questions.length){root.innerHTML='<p class="muted">ابتدا سؤال‌ها را اضافه کنید.</p>';return}
-  root.innerHTML=questions.map((q,i)=>`
-    <div class="qrow">
-      <b>سؤال ${i+1}</b>
-      <div class="muted" style="margin-bottom:8px">بارم: ${q.total}</div>
-      ${q.steps.map((s,j)=>`
-        <div class="steps">
-          <label>${esc(s.text||'مرحله '+(j+1))} <span class="muted">(${s.score})</span></label>
-          <input type="number" min="0" max="${s.score}" step="0.25" value="0" data-g="${i}-${j}">
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="stat-label">امتیاز نهایی</div>
+          <div class="stat-value cyan" id="finalScore">۰</div>
         </div>
-      `).join('')}
+        <div class="summary-box">
+          <div class="stat-label">بهترین رکورد</div>
+          <div class="stat-value gold" id="finalBest">۰</div>
+        </div>
+        <div class="summary-box">
+          <div class="stat-label">سیارات فتح‌شده</div>
+          <div class="stat-value" id="finalPlanets">۰</div>
+        </div>
+        <div class="summary-box">
+          <div class="stat-label">بیشترین کمبو</div>
+          <div class="stat-value" id="finalCombo">×۱</div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="retryBtn">پرواز دوباره</button>
     </div>
-  `).join('');
-}
+  </div>
 
-$('saveGrade').onclick=()=>{
-  const si=$('gradeStudent').value;
-  if(si===''){alert('ابتدا دانشجو را انتخاب کنید.');return}
-  let total=0,max=0,valid=true;
-  document.querySelectorAll('[data-g]').forEach(x=>{
-    const[i,j]=x.dataset.g.split('-').map(Number);
-    const cap=questions[i].steps[j].score;
-    let v=Number(x.value)||0;
-    if(v<0||v>cap){alert('نمره خارج از بازه مجاز است.');x.focus();valid=false;return}
-    total+=v;max+=cap;
-  });
-  if(!valid)return;
-  const s=students[+si];
-  grades[s.id]={name:s.name,id:s.id,score:total,max};
-  const pct=max>0?Math.round((total/max)*100):0;
-  $('gradeSummary').innerHTML=`
-    <div class="gradeline"><span class="score">${esc(s.name)}</span><span class="muted">${total} از ${max}</span></div>
-    <div class="progress"><div style="width:${pct}%"></div></div>
-  `;
-};
+  <div class="error-banner" id="errorBanner"></div>
 
-$('exportCsv').onclick=()=>{
-  const rows=[['نام','شماره دانشجویی','نمره','بارم کل'],...students.map(s=>{
-    const g=grades[s.id]||{};return[s.name,s.id,g.score??'',g.max??''];
-  })];
-  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='azmoonyar-grades.csv';a.click();URL.revokeObjectURL(a.href);
-};
+  <script>
+    (() => {
+      'use strict';
 
-// demo
-$('loadDemo').onclick=()=>{
-  $('demoPanel').classList.remove('hidden');
-  $('demoPanel').classList.add('reveal');
-  $('demoPanel').scrollIntoView({behavior:'smooth',block:'start'});
-};
-$('closeDemo').onclick=()=>$('demoPanel').classList.add('hidden');
+      const STORAGE_KEY = 'orbital_last_orbit_best_v1';
+      const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
-$('applyDemo').onclick=()=>{
-  if(!confirm('اطلاعات فعلی با نمونه جایگزین شود؟'))return;
-  $('course').value='ریاضی عمومی';
-  $('group').value='گروه ۲';
-  $('term').value='نیمسال اول ۱۴۰۵';
-  $('teacher').value='استاد نمونه';
-  students=[
-    {name:'علی رضایی',id:'۱۴۰۲۱۲۳۴۵',code:'EM-DEMO1'},
-    {name:'سارا محمدی',id:'۱۴۰۲۱۲۳۴۶',code:'EM-DEMO2'},
-    {name:'مهدی کریمی',id:'۱۴۰۲۱۲۳۴۷',code:'EM-DEMO3'}
-  ];
-  questions=[
-    {text:'انتگرال نامعین (2x + 3) را محاسبه کنید.',total:2,note:'ثابت انتگرال فراموش نشود.',steps:[
-      {text:'انتگرال 2x → x²',score:0.75},
-      {text:'انتگرال 3 → 3x',score:0.75},
-      {text:'افزودن C',score:0.5}
-    ]},
-    {text:'مفهوم مشتق را توضیح دهید.',total:2,note:'اشاره به نرخ تغییر لحظه‌ای.',steps:[
-      {text:'نرخ تغییر تابع',score:1},
-      {text:'شیب خط مماس',score:1}
-    ]}
-  ];
-  grades={'۱۴۰۲۱۲۳۴۵':{name:'علی رضایی',id:'۱۴۰۲۱۲۳۴۵',score:3.25,max:4}};
-  renderStudents();renderQuestions();renderGrading();
-  $('gradeStudent').value='0';
-  $('gradeSummary').innerHTML=`
-    <div class="gradeline"><span class="score">علی رضایی</span><span class="muted">۳٫۲۵ از ۴</span></div>
-    <div class="progress"><div style="width:81%"></div></div>
-  `;
-  $('examFiles').textContent='نمونه: برگه سؤال (PDF) و پاسخ‌نامه (PDF)';
-  $('paperList').textContent='نمونه: ۳ برگه آماده تطبیق';
-  $('rosterFiles').textContent='نمونه: ۳ دانشجو';
-  $('demoPanel').classList.add('hidden');
-  document.querySelectorAll('.card')[1].scrollIntoView({behavior:'smooth',block:'start'});
-};
+      function toFa(num) {
+        return String(Math.floor(Number(num) || 0)).replace(/\d/g, d => PERSIAN_DIGITS[Number(d)]);
+      }
 
-// init
-renderStudents();renderQuestions();renderGrading();
+      const errorBanner = document.getElementById('errorBanner');
+      function showError(msg) {
+        if (!errorBanner) return;
+        errorBanner.textContent = msg;
+        errorBanner.style.display = 'block';
+        setTimeout(() => {
+          errorBanner.style.display = 'none';
+        }, 4000);
+      }
 
-// reveal animation
-window.addEventListener('load',()=>{
-  document.querySelectorAll('.card:not(.hidden)').forEach((c,i)=>{
-    setTimeout(()=>c.classList.add('reveal'),i*80);
-  });
-});
-</script>
+      window.addEventListener('error', (e) => {
+        showError('خطای اجرا: ' + (e.message || 'مشکل غیرمنتظره'));
+      });
+
+      // --- مدیریت ایمن localStorage ---
+      function loadBestScore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = parseInt(raw, 10);
+          return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveBestScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(Math.floor(val)));
+        } catch (_) {}
+      }
+
+      // --- موتور صوتی Web Audio API بدون فایل خارجی ---
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        ensureContext() {
+          if (this.muted) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (!this.muted) {
+            this.ensureContext();
+          }
+          return this.muted;
+        }
+
+        playLaunch() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        }
+
+        playLand(combo = 1, isPerfect = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+          const baseFreq = scale[Math.min(combo - 1, scale.length - 1)];
+
+          const notes = isPerfect ? [baseFreq, baseFreq * 1.25, baseFreq * 1.5] : [baseFreq];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = isPerfect ? 'sine' : 'triangle';
+            const start = now + idx * 0.045;
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(isPerfect ? 0.12 : 0.1, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+          });
+        }
+
+        playDust() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.11);
+
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+
+        playShieldSave() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [392, 523.25, 783.99].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.05);
+            gain.gain.setValueAtTime(0.11, now + i * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.24);
+          });
+        }
+
+        playCrash() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // انفجار باس
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // --- عناصر DOM ---
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const scoreValEl = document.getElementById('scoreVal');
+      const bestValEl = document.getElementById('bestVal');
+      const comboValEl = document.getElementById('comboVal');
+      const dustDotsEl = document.getElementById('dustDots');
+      const shieldBadgeEl = document.getElementById('shieldBadge');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      const restartTopBtn = document.getElementById('restartTopBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const launchBtn = document.getElementById('launchBtn');
+
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalBestEl = document.getElementById('finalBest');
+      const finalPlanetsEl = document.getElementById('finalPlanets');
+      const finalComboEl = document.getElementById('finalCombo');
+      const rankBadgeEl = document.getElementById('rankBadge');
+      const rankSubtitleEl = document.getElementById('rankSubtitle');
+      const deathReasonBadgeEl = document.getElementById('deathReasonBadge');
+
+      // --- وضعیت بازی ---
+      const state = {
+        mode: 'menu', // 'menu' | 'playing' | 'gameover'
+        pausedByTab: false,
+        score: 0,
+        bestScore: loadBestScore(),
+        combo: 1,
+        maxCombo: 1,
+        planetsCaptured: 0,
+        dustCount: 0,
+        hasShield: false,
+        hitstop: 0,
+        shakeTime: 0,
+        shakeMag: 0,
+        time: 0,
+
+        viewW: window.innerWidth,
+        viewH: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+
+        camera: {
+          x: 0,
+          y: 0,
+          zoom: 1,
+          targetX: 0,
+          targetY: 0,
+          targetZoom: 1
+        },
+
+        planets: [],
+        currentPlanetIndex: 0,
+        targetPlanetIndex: 1,
+
+        ship: {
+          phase: 'orbit', // 'orbit' | 'flying'
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          orbitRadius: 72,
+          orbitAngle: 0,
+          orbitSpeed: 2.2,
+          dir: 1,
+          angle: 0,
+          pulsarTimer: 0,
+          maxPulsarTime: 5.5,
+          nearMissAwarded: false,
+          trail: []
+        },
+
+        dustOrbs: [],
+        particles: [],
+        shockwaves: [],
+        popups: [],
+        stars: []
+      };
+
+      function resizeCanvas() {
+        state.viewW = Math.max(320, window.innerWidth);
+        state.viewH = Math.max(320, window.innerHeight);
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(state.viewW * state.dpr);
+        canvas.height = Math.floor(state.viewH * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        initStars();
+        if (state.mode === 'playing') {
+          updateCameraTargets(true);
+        }
+      }
+
+      function initStars() {
+        const count = Math.min(130, Math.max(55, Math.floor((state.viewW * state.viewH) / 11000)));
+        state.stars = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * 2600 - 1300,
+          y: Math.random() * 2600 - 1300,
+          r: 0.7 + Math.random() * 1.8,
+          alpha: 0.25 + Math.random() * 0.7,
+          twinkleSpeed: 1 + Math.random() * 2.5,
+          parallax: 0.15 + (i % 3) * 0.14
+        }));
+      }
+
+      function createPlanet(index, prevPlanet) {
+        const difficulty = Math.min(1, index / 25);
+        const isPortrait = state.viewH > state.viewW * 1.05;
+        const baseRadius = 30 + Math.random() * 18;
+        const captureRadius = baseRadius + 46 + Math.random() * 16;
+
+        let type = 'standard';
+        const roll = Math.random();
+        if (index >= 2 && roll < 0.24 + difficulty * 0.12) {
+          type = 'pulsar';
+        } else if (index >= 1 && roll < 0.48 + difficulty * 0.1) {
+          type = 'gravity';
+        } else if (index >= 1 && roll < 0.7) {
+          type = 'swift';
+        }
+
+        const paletteMap = {
+          standard: { core: '#22d3ee', glow: 'rgba(34, 211, 238, 0.35)', ring: 'rgba(103, 232, 249, 0.35)', label: 'سیاره مداری' },
+          pulsar:   { core: '#f43f5e', glow: 'rgba(244, 63, 94, 0.42)', ring: 'rgba(251, 113, 133, 0.42)', label: 'ستاره تپنده' },
+          gravity:  { core: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', ring: 'rgba(192, 132, 252, 0.4)', label: 'چاه گرانشی' },
+          swift:    { core: '#38bdf8', glow: 'rgba(56, 189, 248, 0.38)', ring: 'rgba(251, 191, 36, 0.5)', label: 'مدار سریع' }
+        };
+
+        let x = 0;
+        let y = 0;
+
+        if (!prevPlanet) {
+          x = 0;
+          y = 0;
+        } else {
+          const dist = Math.min(340, Math.max(210, Math.min(state.viewW, state.viewH) * 0.38)) + Math.random() * 55;
+          const angleCenter = isPortrait ? -Math.PI * 0.45 : -Math.PI * 0.16;
+          const spread = isPortrait ? 0.55 : 0.65;
+          const sign = (index % 2 === 0 ? -1 : 1) * (Math.random() > 0.35 ? 1 : -0.6);
+          const angle = angleCenter + sign * spread * (0.4 + Math.random() * 0.6);
+
+          x = prevPlanet.x + Math.cos(angle) * dist;
+          y = prevPlanet.y + Math.sin(angle) * dist;
+        }
+
+        const speedSign = Math.random() > 0.5 ? 1 : -1;
+        const baseSpeed = (type === 'swift' ? 2.85 : 1.95) + difficulty * 1.15;
+
+        const planet = {
+          index,
+          x,
+          y,
+          radius: baseRadius,
+          captureRadius,
+          idealRadius: baseRadius + 24,
+          type,
+          orbitSpeed: baseSpeed * speedSign,
+          colors: paletteMap[type],
+          pulsePhase: Math.random() * Math.PI * 2
+        };
+
+        if (prevPlanet) {
+          // تولید غبار ستاره‌ای بین سیاره قبلی و سیاره جدید
+          if (Math.random() < 0.78) {
+            const t = 0.38 + Math.random() * 0.26;
+            const perp = (Math.random() - 0.5) * 65;
+            const dx = planet.x - prevPlanet.x;
+            const dy = planet.y - prevPlanet.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+
+            state.dustOrbs.push({
+              x: prevPlanet.x + dx * t + nx * perp,
+              y: prevPlanet.y + dy * t + ny * perp,
+              r: 8,
+              collected: false,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        return planet;
+      }
+
+      function attachShipToPlanet(planet, entryAngle = Math.PI) {
+        state.ship.phase = 'orbit';
+        state.ship.orbitRadius = planet.idealRadius;
+        state.ship.orbitAngle = entryAngle;
+        state.ship.orbitSpeed = planet.orbitSpeed;
+        state.ship.dir = planet.orbitSpeed >= 0 ? 1 : -1;
+        state.ship.vx = 0;
+        state.ship.vy = 0;
+        state.ship.pulsarTimer = 0;
+        state.ship.maxPulsarTime = Math.max(3.6, 5.8 - state.planetsCaptured * 0.08);
+        state.ship.nearMissAwarded = false;
+
+        state.ship.x = planet.x + Math.cos(state.ship.orbitAngle) * state.ship.orbitRadius;
+        state.ship.y = planet.y + Math.sin(state.ship.orbitAngle) * state.ship.orbitRadius;
+        state.ship.angle = state.ship.orbitAngle + (state.ship.dir >= 0 ? Math.PI / 2 : -Math.PI / 2);
+      }
+
+      function resetGame(startImmediately = false) {
+        state.score = 0;
+        state.combo = 1;
+        state.maxCombo = 1;
+        state.planetsCaptured = 0;
+        state.dustCount = 0;
+        state.hasShield = false;
+        state.hitstop = 0;
+        state.shakeTime = 0;
+        state.dustOrbs = [];
+        state.particles = [];
+        state.shockwaves = [];
+        state.popups = [];
+        state.planets = [];
+
+        const p0 = createPlanet(0, null);
+        p0.type = 'standard';
+        p0.radius = 36;
+        p0.idealRadius = 64;
+        p0.captureRadius = 92;
+        state.planets.push(p0);
+
+        for (let i = 1; i <= 6; i++) {
+          state.planets.push(createPlanet(i, state.planets[i - 1]));
+        }
+
+        state.currentPlanetIndex = 0;
+        state.targetPlanetIndex = 1;
+        attachShipToPlanet(p0, -Math.PI * 0.25);
+
+        state.camera.x = p0.x;
+        state.camera.y = p0.y;
+        state.camera.zoom = 1;
+        updateCameraTargets(true);
+        syncHUD();
+
+        gameOverOverlay.classList.add('hidden');
+        if (startImmediately) {
+          state.mode = 'playing';
+          startOverlay.classList.add('hidden');
+          sound.ensureContext();
+        } else {
+          state.mode = 'menu';
+          startOverlay.classList.remove('hidden');
+        }
+      }
+
+      function syncHUD() {
+        scoreValEl.textContent = toFa(state.score);
+        bestValEl.textContent = toFa(state.bestScore);
+        comboValEl.textContent = '×' + toFa(state.combo);
+
+        const dots = dustDotsEl.querySelectorAll('.dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx < state.dustCount);
+        });
+
+        if (state.hasShield) {
+          shieldBadgeEl.textContent = 'سپر فعال';
+          shieldBadgeEl.classList.add('ready');
+        } else {
+          shieldBadgeEl.textContent = 'سپر خاموش';
+          shieldBadgeEl.classList.remove('ready');
+        }
+      }
+
+      function addScore(points) {
+        state.score += Math.round(points);
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+          saveBestScore(state.bestScore);
+        }
+        syncHUD();
+      }
+
+      function spawnPopup(x, y, text, color = '#22d3ee') {
+        state.popups.push({
+          x,
+          y,
+          vy: -42,
+          text,
+          color,
+          life: 1,
+          maxLife: 1
+        });
+      }
+
+      function spawnParticles(x, y, color, count = 18, speedMax = 220) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 30 + Math.random() * speedMax;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2 + Math.random() * 3.2,
+            color,
+            life: 0.45 + Math.random() * 0.4,
+            maxLife: 0.85
+          });
+        }
+      }
+
+      function spawnShockwave(x, y, color, maxR = 95) {
+        state.shockwaves.push({
+          x,
+          y,
+          r: 8,
+          maxR,
+          color,
+          life: 0.42,
+          maxLife: 0.42
+        });
+      }
+
+      function launchShip() {
+        if (state.mode !== 'playing' || state.pausedByTab) return;
+        if (state.ship.phase !== 'orbit') return;
+
+        const cur = state.planets[state.currentPlanetIndex];
+        if (!cur) return;
+
+        // سرعت پرتاب مماسی متناسب با سرعت مداری و اندازه صفحه
+        const tangentAngle = state.ship.orbitAngle + (state.ship.dir >= 0 ? Math.PI / 2 : -Math.PI / 2);
+        const launchSpeed = Math.min(480, Math.max(330, Math.abs(state.ship.orbitSpeed) * 145 + 65));
+
+        state.ship.phase = 'flying';
+        state.ship.vx = Math.cos(tangentAngle) * launchSpeed;
+        state.ship.vy = Math.sin(tangentAngle) * launchSpeed;
+        state.ship.angle = tangentAngle;
+
+        spawnParticles(state.ship.x, state.ship.y, cur.colors.core, 14, 150);
+        sound.playLaunch();
+      }
+
+      function getRankInfo(score, planets) {
+        if (score >= 4500 || planets >= 24) {
+          return { title: 'اسطوره کیهان', sub: 'تسلط خیره‌کننده بر گرانش و مدارها' };
+        }
+        if (score >= 2200 || planets >= 14) {
+          return { title: 'ناوبر کهکشانی', sub: 'دقت بالا در پرتاب‌های پرسرعت و کمبوها' };
+        }
+        if (score >= 900 || planets >= 7) {
+          return { title: 'خلبان مداری', sub: 'فرودهای مطمئن در میدان‌های گرانشی' };
+        }
+        return { title: 'کاوشگر تازه‌کار', sub: 'هر پرواز شما را به مدارهای دقیق‌تر نزدیک می‌کند' };
+      }
+
+      function triggerGameOver(reasonText) {
+        if (state.mode === 'gameover') return;
+        state.mode = 'gameover';
+        state.shakeTime = 0.32;
+        state.shakeMag = 10;
+
+        spawnParticles(state.ship.x, state.ship.y, '#fb7185', 34, 280);
+        spawnShockwave(state.ship.x, state.ship.y, '#fb7185', 120);
+        sound.playCrash();
+
+        finalScoreEl.textContent = toFa(state.score);
+        finalBestEl.textContent = toFa(state.bestScore);
+        finalPlanetsEl.textContent = toFa(state.planetsCaptured);
+        finalComboEl.textContent = '×' + toFa(state.maxCombo);
+
+        const rank = getRankInfo(state.score, state.planetsCaptured);
+        rankBadgeEl.textContent = rank.title;
+        rankSubtitleEl.textContent = rank.sub;
+        deathReasonBadgeEl.textContent = reasonText || 'سفینه از مدار خارج شد';
+
+        gameOverOverlay.classList.remove('hidden');
+      }
+
+      function activateShieldRescue() {
+        const target = state.planets[state.targetPlanetIndex] || state.planets[state.currentPlanetIndex];
+        state.hasShield = false;
+        state.dustCount = 0;
+        syncHUD();
+
+        spawnShockwave(state.ship.x, state.ship.y, '#22d3ee', 110);
+        spawnPopup(target.x, target.y - target.radius - 16, 'نجات با سپر مداری!', '#22d3ee');
+        sound.playShieldSave();
+
+        if (target && target.index > state.currentPlanetIndex) {
+          capturePlanet(target, true);
+        } else {
+          attachShipToPlanet(state.planets[state.currentPlanetIndex], state.ship.orbitAngle);
+        }
+      }
+
+      function capturePlanet(planet, rescuedByShield = false) {
+        const prevIndex = state.currentPlanetIndex;
+        const gainedPlanets = Math.max(1, planet.index - prevIndex);
+        state.planetsCaptured += gainedPlanets;
+        state.currentPlanetIndex = planet.index;
+        state.targetPlanetIndex = planet.index + 1;
+
+        // اطمینان از وجود سیاره‌های کافی در جلو
+        while (state.planets.length <= state.targetPlanetIndex + 4) {
+          const last = state.planets[state.planets.length - 1];
+          state.planets.push(createPlanet(last.index + 1, last));
+        }
+
+        const distFromIdeal = Math.abs(Math.hypot(state.ship.x - planet.x, state.ship.y - planet.y) - planet.idealRadius);
+        const isPerfect = !rescuedByShield && distFromIdeal <= 14;
+
+        if (rescuedByShield) {
+          addScore(100);
+        } else if (isPerfect) {
+          state.combo = Math.min(12, state.combo + 1);
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          const bonus = 150 * state.combo + (planet.type === 'gravity' || planet.type === 'swift' ? 60 : 0);
+          addScore(bonus);
+          state.hitstop = 0.045;
+          spawnShockwave(planet.x, planet.y, '#fbbf24', planet.captureRadius + 24);
+          spawnPopup(planet.x, planet.y - planet.radius - 18, `فرود عالی! +${toFa(bonus)}`, '#fbbf24');
+          sound.playLand(state.combo, true);
+        } else {
+          state.combo = 1;
+          const pts = 100 + (planet.type !== 'standard' ? 35 : 0);
+          addScore(pts);
+          spawnShockwave(planet.x, planet.y, planet.colors.core, planet.captureRadius);
+          spawnPopup(planet.x, planet.y - planet.radius - 16, `فرود موفق +${toFa(pts)}`, planet.colors.core);
+          sound.playLand(1, false);
+        }
+
+        spawnParticles(planet.x, planet.y, isPerfect ? '#fbbf24' : planet.colors.core, 16, 170);
+
+        const entryAngle = Math.atan2(state.ship.y - planet.y, state.ship.x - planet.x);
+        attachShipToPlanet(planet, entryAngle);
+        updateCameraTargets(false);
+      }
+
+      function updateCameraTargets(snap = false) {
+        const cur = state.planets[state.currentPlanetIndex];
+        const nxt = state.planets[state.targetPlanetIndex];
+        if (!cur) return;
+
+        let tx = cur.x;
+        let ty = cur.y;
+        let tz = 1;
+
+        if (nxt) {
+          tx = cur.x * 0.52 + nxt.x * 0.48;
+          ty = cur.y * 0.52 + nxt.y * 0.48;
+
+          const dx = Math.abs(nxt.x - cur.x) + 280;
+          const dy = Math.abs(nxt.y - cur.y) + 280;
+          const fitW = state.viewW / dx;
+          const fitH = state.viewH / dy;
+          tz = Math.max(0.58, Math.min(1.05, Math.min(fitW, fitH)));
+        }
+
+        state.camera.targetX = tx;
+        state.camera.targetY = ty;
+        state.camera.targetZoom = tz;
+
+        if (snap) {
+          state.camera.x = tx;
+          state.camera.y = ty;
+          state.camera.zoom = tz;
+        }
+      }
+
+      function updateSimulation(dt) {
+        state.time += dt;
+
+        if (state.shakeTime > 0) {
+          state.shakeTime = Math.max(0, state.shakeTime - dt);
+        }
+
+        // به‌روزرسانی ذرات، امواج و اعلان‌ها حتی در زمان پایان بازی
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= Math.pow(0.18, dt);
+          p.vy *= Math.pow(0.18, dt);
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.life -= dt;
+          const prog = 1 - Math.max(0, sw.life / sw.maxLife);
+          sw.r = 8 + (sw.maxR - 8) * (1 - Math.pow(1 - prog, 2));
+          if (sw.life <= 0) state.shockwaves.splice(i, 1);
+        }
+
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y += pop.vy * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+
+        // انیمیشن آرام سیارات در پس‌زمینه منو
+        state.planets.forEach((pl) => {
+          pl.pulsePhase += dt * 3;
+        });
+
+        // حرکت نرم دوربین
+        const camLerp = 1 - Math.exp(-6.5 * dt);
+        state.camera.x += (state.camera.targetX - state.camera.x) * camLerp;
+        state.camera.y += (state.camera.targetY - state.camera.y) * camLerp;
+        state.camera.zoom += (state.camera.targetZoom - state.camera.zoom) * camLerp;
+
+        if (state.mode !== 'playing' || state.pausedByTab) return;
+
+        if (state.hitstop > 0) {
+          state.hitstop = Math.max(0, state.hitstop - dt);
+          return;
+        }
+
+        const curPlanet = state.planets[state.currentPlanetIndex];
+        const targetPlanet = state.planets[state.targetPlanetIndex];
+
+        if (state.ship.phase === 'orbit' && curPlanet) {
+          const speedBoost = 1 + Math.min(0.65, state.planetsCaptured * 0.018);
+          state.ship.orbitAngle += state.ship.orbitSpeed * speedBoost * dt;
+          state.ship.x = curPlanet.x + Math.cos(state.ship.orbitAngle) * state.ship.orbitRadius;
+          state.ship.y = curPlanet.y + Math.sin(state.ship.orbitAngle) * state.ship.orbitRadius;
+          state.ship.angle = state.ship.orbitAngle + (state.ship.orbitSpeed >= 0 ? Math.PI / 2 : -Math.PI / 2);
+
+          // ناپایداری ستاره تپنده
+          if (curPlanet.type === 'pulsar') {
+            state.ship.pulsarTimer += dt;
+            if (state.ship.pulsarTimer >= state.ship.maxPulsarTime) {
+              if (state.hasShield) {
+                activateShieldRescue();
+              } else {
+                triggerGameOver('ستاره تپنده ناپایدار شد!');
+              }
+              return;
+            }
+          }
+        } else if (state.ship.phase === 'flying') {
+          // اعمال کشش گرانشی سیارات نزدیک
+          for (let i = Math.max(0, state.currentPlanetIndex - 1); i < Math.min(state.planets.length, state.targetPlanetIndex + 2); i++) {
+            const pl = state.planets[i];
+            const dx = pl.x - state.ship.x;
+            const dy = pl.y - state.ship.y;
+            const dist = Math.hypot(dx, dy) || 1;
+
+            if (dist < pl.captureRadius * 2.4) {
+              const gStrength = pl.type === 'gravity' ? 430 : 230;
+              const pull = (gStrength * (pl.radius / 34)) / Math.max(48, dist * 0.45);
+              state.ship.vx += (dx / dist) * pull * dt;
+              state.ship.vy += (dy / dist) * pull * dt;
+
+              // بررسی عبور نزدیک (Near Miss) از سیاره فعلی
+              if (i === state.currentPlanetIndex && !state.ship.nearMissAwarded && dist > pl.radius + 14 && dist < pl.radius + 34) {
+                state.ship.nearMissAwarded = true;
+                addScore(45);
+                spawnPopup(state.ship.x, state.ship.y - 14, 'عبور نزدیک! +۴۵', '#c084fc');
+              }
+            }
+          }
+
+          state.ship.x += state.ship.vx * dt;
+          state.ship.y += state.ship.vy * dt;
+          state.ship.angle = Math.atan2(state.ship.vy, state.ship.vx);
+
+          // جمع‌آوری غبار ستاره‌ای
+          for (const orb of state.dustOrbs) {
+            if (orb.collected) continue;
+            if (Math.hypot(orb.x - state.ship.x, orb.y - state.ship.y) <= orb.r + 18) {
+              orb.collected = true;
+              sound.playDust();
+              spawnParticles(orb.x, orb.y, '#67e8f9', 10, 120);
+              if (!state.hasShield) {
+                state.dustCount += 1;
+                if (state.dustCount >= 3) {
+                  state.dustCount = 0;
+                  state.hasShield = true;
+                  spawnPopup(orb.x, orb.y - 14, 'سپر مداری فعال شد!', '#22d3ee');
+                } else {
+                  spawnPopup(orb.x, orb.y - 12, `غبار (${toFa(state.dustCount)}/۳)`, '#67e8f9');
+                }
+              } else {
+                addScore(60);
+                spawnPopup(orb.x, orb.y - 12, 'غبار اضافه +۶۰', '#fbbf24');
+              }
+              syncHUD();
+            }
+          }
+
+          // بررسی برخورد یا ورود به محدوده تسخیر سیاره مقصد (یا سیارات بعدی)
+          let landed = false;
+          for (let i = state.targetPlanetIndex; i < Math.min(state.planets.length, state.targetPlanetIndex + 2); i++) {
+            const pl = state.planets[i];
+            const dist = Math.hypot(pl.x - state.ship.x, pl.y - state.ship.y);
+            if (dist <= pl.radius * 0.72) {
+              if (state.hasShield) {
+                activateShieldRescue();
+              } else {
+                triggerGameOver('برخورد مستقیم با هسته سیاره');
+              }
+              return;
+            }
+            if (dist <= pl.captureRadius) {
+              capturePlanet(pl, false);
+              landed = true;
+              break;
+            }
+          }
+
+          if (landed) return;
+
+          // بررسی خروج بیش از حد از کادر دید یا فاصله زیاد از سیاره‌ها
+          const screenX = (state.ship.x - state.camera.x) * state.camera.zoom + state.viewW * 0.5;
+          const screenY = (state.ship.y - state.camera.y) * state.camera.zoom + state.viewH * 0.5;
+          const margin = 90;
+
+          if (screenX < -margin || screenX > state.viewW + margin || screenY < -margin || screenY > state.viewH + margin) {
+            if (state.hasShield) {
+              activateShieldRescue();
+            } else {
+              triggerGameOver('سفینه از محدوده فضا خارج شد');
+            }
+          }
+        }
+
+        // ثبت رد دنباله سفینه
+        state.ship.trail.push({
+          x: state.ship.x,
+          y: state.ship.y,
+          life: 0.32,
+          maxLife: 0.32
+        });
+        if (state.ship.trail.length > 26) state.ship.trail.shift();
+        for (let i = state.ship.trail.length - 1; i >= 0; i--) {
+          state.ship.trail[i].life -= dt;
+          if (state.ship.trail[i].life <= 0) state.ship.trail.splice(i, 1);
+        }
+      }
+
+      function renderScene() {
+        ctx.clearRect(0, 0, state.viewW, state.viewH);
+
+        // سحابی‌های ملایم پس‌زمینه
+        const neb1 = ctx.createRadialGradient(
+          state.viewW * 0.22, state.viewH * 0.25, 20,
+          state.viewW * 0.22, state.viewH * 0.25, Math.max(state.viewW, state.viewH) * 0.55
+        );
+        neb1.addColorStop(0, 'rgba(168, 85, 247, 0.14)');
+        neb1.addColorStop(1, 'rgba(5, 7, 18, 0)');
+        ctx.fillStyle = neb1;
+        ctx.fillRect(0, 0, state.viewW, state.viewH);
+
+        const neb2 = ctx.createRadialGradient(
+          state.viewW * 0.8, state.viewH * 0.72, 20,
+          state.viewW * 0.8, state.viewH * 0.72, Math.max(state.viewW, state.viewH) * 0.5
+        );
+        neb2.addColorStop(0, 'rgba(34, 211, 238, 0.12)');
+        neb2.addColorStop(1, 'rgba(5, 7, 18, 0)');
+        ctx.fillStyle = neb2;
+        ctx.fillRect(0, 0, state.viewW, state.viewH);
+
+        // ستاره‌ها با پارالاکس
+        for (const s of state.stars) {
+          const sx = ((s.x - state.camera.x * s.parallax) % state.viewW + state.viewW) % state.viewW;
+          const sy = ((s.y - state.camera.y * s.parallax) % state.viewH + state.viewH) % state.viewH;
+          const twinkle = 0.65 + 0.35 * Math.sin(state.time * s.twinkleSpeed + s.x);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+
+        let shakeX = 0;
+        let shakeY = 0;
+        if (state.shakeTime > 0) {
+          shakeX = (Math.random() - 0.5) * 2 * state.shakeMag;
+          shakeY = (Math.random() - 0.5) * 2 * state.shakeMag;
+        }
+
+        ctx.translate(state.viewW * 0.5 + shakeX, state.viewH * 0.5 + shakeY);
+        ctx.scale(state.camera.zoom, state.camera.zoom);
+        ctx.translate(-state.camera.x, -state.camera.y);
+
+        // خط راهنمای پرتاب مماسی در حالت در مدار
+        const curPlanet = state.planets[state.currentPlanetIndex];
+        const targetPlanet = state.planets[state.targetPlanetIndex];
+        if (state.mode === 'playing' && state.ship.phase === 'orbit' && curPlanet) {
+          const tangAngle = state.ship.orbitAngle + (state.ship.orbitSpeed >= 0 ? Math.PI / 2 : -Math.PI / 2);
+          const endX = state.ship.x + Math.cos(tangAngle) * 120;
+          const endY = state.ship.y + Math.sin(tangAngle) * 120;
+
+          ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(state.ship.x, state.ship.y);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // رسم سیارات و حلقه‌های مداری
+        for (const pl of state.planets) {
+          const isTarget = pl.index === state.targetPlanetIndex;
+          const isCurrent = pl.index === state.currentPlanetIndex;
+
+          // میدان گرانشی و حلقه تسخیر
+          ctx.save();
+          ctx.strokeStyle = isTarget ? 'rgba(251, 191, 36, 0.55)' : pl.colors.ring;
+          ctx.lineWidth = isTarget ? 2.4 : 1.5;
+          ctx.setLineDash(isTarget ? [8, 6] : []);
+          ctx.beginPath();
+          ctx.arc(pl.x, pl.y, pl.captureRadius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // حلقه ایده‌آل (فرود عالی)
+          ctx.setLineDash([]);
+          ctx.strokeStyle = isTarget ? 'rgba(251, 191, 36, 0.25)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(pl.x, pl.y, pl.idealRadius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // نوار پایداری ستاره تپنده
+          if (isCurrent && pl.type === 'pulsar' && state.mode === 'playing') {
+            const ratio = Math.max(0, 1 - state.ship.pulsarTimer / state.ship.maxPulsarTime);
+            ctx.strokeStyle = ratio > 0.35 ? '#fb7185' : '#fef08a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(pl.x, pl.y, pl.radius + 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+            ctx.stroke();
+          }
+
+          // هاله درخشش اتمسفر
+          const glow = ctx.createRadialGradient(pl.x, pl.y, pl.radius * 0.2, pl.x, pl.y, pl.radius * 2.1);
+          glow.addColorStop(0, pl.colors.glow);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(pl.x, pl.y, pl.radius * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // بدنه سیاره
+          const bodyGrad = ctx.createRadialGradient(
+            pl.x - pl.radius * 0.3,
+            pl.y - pl.radius * 0.3,
+            pl.radius * 0.1,
+            pl.x,
+            pl.y,
+            pl.radius
+          );
+          bodyGrad.addColorStop(0, '#ffffff');
+          bodyGrad.addColorStop(0.28, pl.colors.core);
+          bodyGrad.addColorStop(1, '#0f172a');
+
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.arc(pl.x, pl.y, pl.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // نشانگر روی سیاره مقصد
+          if (isTarget) {
+            const bob = Math.sin(state.time * 5) * 4;
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(pl.x, pl.y - pl.radius - 14 + bob);
+            ctx.lineTo(pl.x - 6, pl.y - pl.radius - 23 + bob);
+            ctx.lineTo(pl.x + 6, pl.y - pl.radius - 23 + bob);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        // رسم گوی‌های غبار ستاره‌ای
+        for (const orb of state.dustOrbs) {
+          if (orb.collected) continue;
+          const pulse = 1 + 0.16 * Math.sin(state.time * 6 + orb.phase);
+          ctx.save();
+          const g = ctx.createRadialGradient(orb.x, orb.y, 1, orb.x, orb.y, orb.r * 2.4 * pulse);
+          g.addColorStop(0, 'rgba(103, 232, 249, 0.95)');
+          g.addColorStop(0.5, 'rgba(168, 85, 247, 0.45)');
+          g.addColorStop(1, 'rgba(103, 232, 249, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r * 2.4 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ecfeff';
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // امواج ضربه‌ای
+        for (const sw of state.shockwaves) {
+          const alpha = Math.max(0, sw.life / sw.maxLife);
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // دنباله سفینه
+        for (const tr of state.ship.trail) {
+          const alpha = Math.max(0, tr.life / tr.maxLife);
+          ctx.fillStyle = `rgba(34, 211, 238, ${alpha * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(tr.x, tr.y, 4 * alpha, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // رسم سفینه فضایی
+        if (state.mode !== 'gameover') {
+          ctx.save();
+          ctx.translate(state.ship.x, state.ship.y);
+
+          if (state.hasShield) {
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 17 + Math.sin(state.time * 8) * 1.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.rotate(state.ship.angle);
+
+          // شعله موتور
+          const flameLen = 7 + Math.random() * 6;
+          ctx.fillStyle = '#f472b6';
+          ctx.beginPath();
+          ctx.moveTo(-10, -4);
+          ctx.lineTo(-10 - flameLen, 0);
+          ctx.lineTo(-10, 4);
+          ctx.closePath();
+          ctx.fill();
+
+          // بدنه مثلثی نئونی سفینه
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(13, 0);
+          ctx.lineTo(-10, -8);
+          ctx.lineTo(-6, 0);
+          ctx.lineTo(-10, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // ذرات انفجار
+        for (const p of state.particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // متن‌های شناور امتیاز
+        for (const pop of state.popups) {
+          const alpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '800 14px system-ui, "Vazirmatn", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // --- حلقه اصلی requestAnimationFrame ---
+      let lastTime = performance.now();
+      function frameLoop(now) {
+        const rawDt = (now - lastTime) / 1000;
+        lastTime = now;
+        const dt = Math.min(0.05, Math.max(0, rawDt));
+
+        updateSimulation(dt);
+        renderScene();
+
+        requestAnimationFrame(frameLoop);
+      }
+
+      // --- رویدادهای ورودی (ماوس، لمس، کیبورد، تب) ---
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetGame(true);
+      });
+
+      retryBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetGame(true);
+      });
+
+      restartTopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetGame(true);
+      });
+
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const muted = sound.toggleMute();
+        muteBtn.textContent = muted ? '🔇' : '🔊';
+      });
+
+      launchBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state.mode === 'playing') {
+          launchShip();
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (state.mode === 'playing') {
+          launchShip();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          if (state.mode === 'playing') {
+            launchShip();
+          } else if (state.mode === 'menu') {
+            resetGame(true);
+          } else if (state.mode === 'gameover') {
+            resetGame(true);
+          }
+        } else if (e.key === 'r' || e.key === 'R' || e.key === 'ر') {
+          if (state.mode === 'playing' || state.mode === 'gameover') {
+            resetGame(true);
+          }
+        } else if (e.key === 'm' || e.key === 'M') {
+          const muted = sound.toggleMute();
+          muteBtn.textContent = muted ? '🔇' : '🔊';
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        state.pausedByTab = document.hidden;
+        lastTime = performance.now();
+      });
+
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(resizeCanvas, 80);
+      }, { passive: true });
+
+      // مقداردهی اولیه
+      resizeCanvas();
+      resetGame(false);
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
 </body>
 </html>
